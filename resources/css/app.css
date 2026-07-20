@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+/* Sumber kelas yang dipindai Tailwind (Blade + JS). */
+@source "../views";
+@source "../js";
+@source "../../app";
+/* Kelas dinamis (di-toggle Alpine) — pastikan selalu digenerate */
+@source inline("w-20 w-64 lg:pl-20 lg:pl-64 lg:justify-center rotate-180 print:block");
+
+/* ============================================================
+   SPK Diet Diabetes — Tema "Nutrisia"
+   Krem hangat + teal gelap + aksen emas, tipografi Playfair Display
+   (serif elegan & formal) & Inter (sans bersih).
+   ============================================================ */
+
+@theme {
+    /* Tipografi */
+    --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-serif: "Playfair Display", ui-serif, Georgia, serif;
+    --font-display: "Playfair Display", ui-serif, Georgia, serif;
+    --font-mono: "Inter", ui-monospace, monospace;
+
+    /* Brand — teal/slate (sidebar, elemen utama) */
+    --color-brand-50: #eef3f5;
+    --color-brand-100: #e3edf1;
+    --color-brand-200: #cfe0e8;
+    --color-brand-300: #a9c4d4;
+    --color-brand-400: #8fa4ad;
+    --color-brand-500: #5a7683;
+    --color-brand-600: #47606c;
+    --color-brand-700: #3a5661;
+    --color-brand-800: #33525e;
+    --color-brand-900: #2c4650;
+    --color-brand-950: #1f333b;
+
+    /* Aksen — emas hangat (tombol utama, sorotan) */
+    --color-accent-50: #faf5ea;
+    --color-accent-100: #f0e6d3;
+    --color-accent-200: #e4ddd0;
+    --color-accent-300: #d8cdb8;
+    --color-accent-400: #d8b985;
+    --color-accent-500: #c8a165;
+    --color-accent-600: #a9865a;
+    --color-accent-700: #8a6a3f;
+    --color-accent-800: #6b563a;
+    --color-accent-900: #5a4423;
+
+    /* Permukaan */
+    --color-canvas: #f7f3ec;   /* latar aplikasi krem hangat */
+    --color-ink: #2f3a3f;      /* teks utama abu gelap */
+}
+
+body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Judul memakai serif elegan & formal (Playfair Display) */
+h1, h2, h3, .font-display {
+    font-family: var(--font-serif);
+    letter-spacing: 0.01em;
+}
+
+/* Angka data (gizi / nilai MOORA) — rata kolom */
+.tabular {
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+}
+
+/* Scrollbar ramping */
+.scroll-slim::-webkit-scrollbar { width: 6px; height: 6px; }
+.scroll-slim::-webkit-scrollbar-thumb { background: #d8cdb8; border-radius: 9999px; }
+.scroll-slim::-webkit-scrollbar-track { background: transparent; }
+
+/* Kartu — krem lembut, tepi beige */
+@utility card-clinical {
+    background-color: #fffdfa;
+    border: 1px solid #e4ddd0;
+    border-radius: 1rem;
+    box-shadow: 0 1px 2px rgb(90 68 35 / 0.04), 0 10px 26px -16px rgb(90 68 35 / 0.22);
+}
+
+[x-cloak] { display: none !important; }
+
+@media print {
+    body * { visibility: hidden; }
+    .print-area, .print-area * { visibility: visible; }
+    .print-area { position: absolute; inset: 0; margin: 0; }
+    .no-print { display: none !important; }
+
+    /* Tabel lebar (mis. Data Menu) agar tidak terpotong */
+    .print-area table { width: 100%; table-layout: auto; font-size: 10pt; }
+    .print-area th, .print-area td { padding: 4px 6px !important; white-space: normal !important; }
+    .print-area .overflow-x-auto { overflow: visible !important; }
+    .print-area table, .print-area tr, .print-area td, .print-area th { page-break-inside: avoid; }
+}
+
+/* Orientasi kertas: potret (bawaan) */
+@page { size: A4 portrait; margin: 12mm; }
+
