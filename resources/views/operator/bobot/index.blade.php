@@ -35,7 +35,7 @@ $sets = $setsDb->map(function($p) use ($kriteriaDb){
                     </div>
                     <div class="flex items-center gap-3">
                         <span class="rounded-full px-3 py-1 text-xs font-medium {{ abs($total-1) < 0.001 ? 'bg-[#dcebe0] text-[#3f7a52]' : 'bg-[#f0dede] text-[#9a5b5b]' }}">Σ {{ number_format($total,2) }}</span>
-                        <x-button href="{{ route('operator.bobot.edit', $s['id']) }}" variant="secondary" icon="edit">Edit</x-button>
+                        <x-button :href="route('operator.bobot.edit', $s['id'])" variant="secondary" icon="edit">Edit</x-button>
                     </div>
                 </div>
                 <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5">

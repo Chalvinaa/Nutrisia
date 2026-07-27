@@ -4,8 +4,8 @@
 @php
 $penyakitOptions = $daftarPenyakit->pluck('nama')->all();
 $riwayat = $riwayatDb->map(fn($k)=>[
-    'id'=>$k->id,'tgl'=>$k->created_at->translatedFormat('d M Y'),
-    'tglNum'=>(int)$k->created_at->format('Ymd'),
+    'id'=>$k->id,'tgl'=>$k->created_at->copy()->timezone('Asia/Jakarta')->translatedFormat('d M Y'),
+    'tglNum'=>(int)$k->created_at->copy()->timezone('Asia/Jakarta')->format('Ymd'),
     'pasien'=>$k->pasien->nama ?? '—','penyakit'=>$k->penyakit->nama ?? '—',
     'kalori'=>(int)$k->kebutuhan_kalori,
 ])->all();

@@ -30,19 +30,18 @@
     {{-- Dua form bersebelahan (mengisi lebar) --}}
     <div class="mt-6 grid gap-6 lg:grid-cols-2">
         {{-- Informasi akun --}}
-        <form action="{{ route('ahligizi.profil.update') }}" method="POST">
-            @csrf @method('PUT')
+        <div>
             <div class="rounded-lg bg-[#fffdfa] border border-[#ece5d6] p-6 h-full flex flex-col">
-                <h3 class="font-display text-lg font-semibold text-ink mb-4">Informasi Akun</h3>
+                <h3 class="font-display text-lg font-semibold text-ink mb-1">Informasi Akun</h3>
+                <p class="text-xs text-[#8b8578] mb-4">Informasi akun hanya dapat diubah oleh Operator. Anda dapat mengubah password sendiri di sebelah.</p>
                 <div class="space-y-5 flex-1">
-                    <x-input label="Nama lengkap" name="nama" :value="$akun['nama']" required />
+                    <x-input label="Nama lengkap" name="nama" :value="$akun['nama']" disabled class="bg-[#f3ede0] text-[#8b8578] cursor-not-allowed" />
                     <x-input label="Username" name="username" :value="$akun['username']" disabled class="bg-[#f3ede0] text-[#8b8578] cursor-not-allowed" />
                     <x-input label="Email (untuk login)" name="email" :value="$akun['email']" disabled class="bg-[#f3ede0] text-[#8b8578] cursor-not-allowed" />
                     <x-input label="Peran" name="role" :value="$akun['role']" disabled class="bg-[#f3ede0] text-[#8b8578] cursor-not-allowed" />
                 </div>
-                <div class="mt-5 flex justify-end"><x-button type="submit" icon="save">Simpan Nama</x-button></div>
             </div>
-        </form>
+        </div>
 
         {{-- Ubah password --}}
         <form action="{{ route('ahligizi.profil.password') }}" method="POST">

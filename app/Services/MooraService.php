@@ -75,7 +75,7 @@ class MooraService
      *
      * @return array<string,array> [waktu_makan => hasil MOORA (maks $topN)]
      */
-    public function rekomendasi(Penyakit $penyakit, int $topN = 5): array
+    public function rekomendasi(Penyakit $penyakit, int $topN = 7): array
     {
         $kriteria = Kriteria::orderBy('id')->get();
 

@@ -4,7 +4,7 @@
 @php
 $logs = $logsDb->map(fn($l)=>[
     'user'=>$l->user->name ?? 'Sistem','role'=>optional($l->user)->isOperator() ? 'Operator' : (optional($l->user)->role ? 'Ahli Gizi' : '—'),
-    'aksi'=>$l->aktivitas,'tgl'=>$l->created_at->translatedFormat('d M Y'),'jam'=>$l->created_at->format('H:i'),
+    'aksi'=>$l->aktivitas,'tgl'=>$l->created_at->copy()->timezone('Asia/Jakarta')->translatedFormat('d M Y'),'jam'=>$l->created_at->copy()->timezone('Asia/Jakarta')->format('H:i'),
 ])->all();
 @endphp
 

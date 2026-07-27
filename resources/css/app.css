@@ -8,6 +8,59 @@
 @source inline("w-20 w-64 lg:pl-20 lg:pl-64 lg:justify-center rotate-180 print:block");
 
 /* ============================================================
+   Transisi halaman mulus (View Transitions API)
+   Chrome/Edge modern akan menyilangkan (crossfade) antar halaman
+   secara otomatis tanpa kedipan putih. Browser lama mengabaikannya
+   dan tetap berjalan normal.
+   ============================================================ */
+@view-transition {
+    navigation: auto;
+}
+
+/* Durasi & gaya crossfade halaman */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 260ms;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+::view-transition-old(root) {
+    animation-name: nutrisia-fade-out;
+}
+::view-transition-new(root) {
+    animation-name: nutrisia-fade-in-plain;
+}
+@keyframes nutrisia-fade-out {
+    from { opacity: 1; }
+    to   { opacity: 0; }
+}
+@keyframes nutrisia-fade-in-plain {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+@keyframes nutrisia-fade-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Fallback halus untuk browser tanpa View Transitions:
+   konten utama muncul dengan fade-in lembut saat halaman dimuat. */
+@supports not (view-transition-name: none) {
+    main, [data-page] {
+        animation: nutrisia-fade-in 260ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+}
+
+/* Scroll lebih mulus & hormati preferensi aksesibilitas */
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(root),
+    ::view-transition-new(root) { animation: none; }
+    html { scroll-behavior: auto; }
+    main, [data-page] { animation: none; }
+}
+
+
+/* ============================================================
    SPK Diet Diabetes — Tema "Nutrisia"
    Krem hangat + teal gelap + aksen emas, tipografi Playfair Display
    (serif elegan & formal) & Inter (sans bersih).

@@ -8,6 +8,7 @@ use App\Services\NutritionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class KonsultasiController extends Controller
 {
@@ -23,6 +24,20 @@ class KonsultasiController extends Controller
     }
 
     // Langkah 1/2: ringkasan & form data pasien (butuh ?pasien_id=)
+    /**
+     * Pastikan pasien memiliki penyakit untuk perhitungan. Bila belum (data lama
+     * dengan penyakit_id null), pakai record "Tanpa Penyakit Penyerta" yang
+     * bobotnya dikelola Operator, sehingga sisi Operator & Ahli Gizi selalu
+     * memakai bobot yang sama.
+     */
+    private function pastikanPenyakit(Pasien $pasien): ?\App\Models\Penyakit
+    {
+        if ($pasien->penyakit) {
+            return $pasien->penyakit;
+        }
+        return \App\Models\Penyakit::where('nama', 'Tanpa Penyakit Penyerta')->first();
+    }
+
     public function create(Request $request, NutritionService $gizi)
     {
         $pasien = Pasien::with('penyakit')->find($request->pasien_id);
@@ -30,11 +45,41 @@ class KonsultasiController extends Controller
             ->with('status', 'Pilih pasien terlebih dahulu.');
 
         $hitung = $gizi->hitung($pasien);
-        $bobot  = $pasien->penyakit
-            ? $pasien->penyakit->load('kriteria')->kriteria->mapWithKeys(fn ($k) => [$k->nama => (float) $k->pivot->bobot])
+        $penyakitPakai = $this->pastikanPenyakit($pasien);
+        $bobot = $penyakitPakai
+            ? $penyakitPakai->load('kriteria')->kriteria->mapWithKeys(fn ($k) => [$k->nama => (float) $k->pivot->bobot])
             : collect();
 
-        return view('ahligizi.konsultasi.create', compact('pasien', 'hitung', 'bobot'));
+        $daftarPenyakit = \App\Models\Penyakit::where('aktif', true)->orderBy('nama')->get();
+
+        return view('ahligizi.konsultasi.create', compact('pasien', 'hitung', 'bobot', 'daftarPenyakit'));
+    }
+
+    // Simpan hasil edit data pasien lalu lanjut ke perhitungan MOORA
+    public function proses(Request $request)
+    {
+        $data = $request->validate([
+            'pasien_id'     => ['required', 'exists:pasien,id'],
+            'jenis_kelamin' => ['required', Rule::in(['L', 'P'])],
+            'umur'          => ['required', 'integer', 'min:1', 'max:120'],
+            'berat_badan'   => ['required', 'numeric', 'min:1', 'max:400'],
+            'tinggi_badan'  => ['required', 'numeric', 'min:1', 'max:250'],
+            'aktivitas'     => ['required', Rule::in(['istirahat', 'ringan', 'sedang', 'berat', 'sangat_berat'])],
+            'penyakit_id'   => ['nullable', 'exists:penyakit,id'],
+        ]);
+
+        $pasien = Pasien::findOrFail($data['pasien_id']);
+        $pasien->update([
+            'jenis_kelamin' => $data['jenis_kelamin'],
+            'umur'          => $data['umur'],
+            'berat_badan'   => $data['berat_badan'],
+            'tinggi_badan'  => $data['tinggi_badan'],
+            'aktivitas'     => $data['aktivitas'],
+            'penyakit_id'   => $data['penyakit_id'] ?? null,
+        ]);
+        LogAktivitas::catat("Memperbarui data pasien untuk konsultasi: {$pasien->nama}");
+
+        return redirect()->route('ahligizi.konsultasi.hasil', ['pasien_id' => $pasien->id]);
     }
 
     // Jalankan MOORA & tampilkan hasil (belum disimpan)
@@ -42,8 +87,9 @@ class KonsultasiController extends Controller
     {
         $pasien = Pasien::with('penyakit')->findOrFail($request->pasien_id);
         $hitung = $gizi->hitung($pasien);
-        $rekomendasi = $pasien->penyakit
-            ? $moora->rekomendasi($pasien->penyakit->load('kriteria'))
+        $penyakitPakai = $this->pastikanPenyakit($pasien);
+        $rekomendasi = $penyakitPakai
+            ? $moora->rekomendasi($penyakitPakai->load('kriteria'))
             : [];
 
         return view('ahligizi.konsultasi.hasil', compact('pasien', 'hitung', 'rekomendasi'));
@@ -58,11 +104,16 @@ class KonsultasiController extends Controller
         ]);
         $pasien = Pasien::with('penyakit')->findOrFail($request->pasien_id);
         $hitung = $gizi->hitung($pasien);
-        $rekomendasi = $pasien->penyakit ? $moora->rekomendasi($pasien->penyakit->load('kriteria')) : [];
+        $penyakitPakai = $this->pastikanPenyakit($pasien);
+        $rekomendasi = $penyakitPakai ? $moora->rekomendasi($penyakitPakai->load('kriteria')) : [];
 
         $konsultasi = DB::transaction(function () use ($pasien, $hitung, $rekomendasi, $request) {
             $k = Konsultasi::create([
                 'pasien_id' => $pasien->id, 'user_id' => Auth::id(), 'penyakit_id' => $pasien->penyakit_id,
+                // Snapshot data fisik pasien saat konsultasi ini dibuat
+                'snap_jenis_kelamin' => $pasien->jenis_kelamin, 'snap_umur' => $pasien->umur,
+                'snap_berat_badan' => $pasien->berat_badan, 'snap_tinggi_badan' => $pasien->tinggi_badan,
+                'snap_aktivitas' => $pasien->aktivitas,
                 'bmi' => $hitung['bmi'], 'status_gizi' => $hitung['status_gizi'],
                 'kebutuhan_kalori' => $hitung['kalori'], 'keb_karbohidrat' => $hitung['karbohidrat'],
                 'keb_protein' => $hitung['protein'], 'keb_lemak' => $hitung['lemak'],

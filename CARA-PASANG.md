@@ -161,3 +161,148 @@ Aturan hapus (sama seperti menu):
   riwayat konsultasi yang memakainya, lalu penghapusan ditolak (dicegah di
   tampilan maupun di server). Gunakan Nonaktifkan agar tidak dipilih lagi
   pada data baru, tanpa merusak riwayat.
+
+## Revisi Ahli Gizi (v53)
+1. **Laporan Data Konsultasi** — kolom "Menu Terpilih (Pagi)" dihapus.
+   Kolom kini: Tanggal, Pasien, Penyakit Penyerta, Kebutuhan Kalori, Ahli Gizi.
+2. **Tombol Konsultasi** — sebelumnya baris tabel memakai klik-baris (@click) yang
+   tidak selalu memicu navigasi. Diganti tombol "Konsultasi" nyata (link) per
+   baris, sehingga pasti membuka halaman konsultasi pasien tersebut.
+3. **Profil Ahli Gizi** — informasi akun (nama, username, email, peran) kini
+   read-only; hanya Operator yang dapat mengubahnya lewat Manajemen User.
+   Ahli Gizi hanya dapat mengubah password. Pembatasan ini diberlakukan di
+   tampilan (form nama dihapus) dan di server (update nama ditolak).
+   Profil Operator tetap dapat mengubah namanya sendiri.
+
+## Alur Konsultasi diperbarui (v56)
+Alur kini bertahap sesuai permintaan:
+1. Konsultasi → pilih pasien (tombol "Konsultasi" per baris).
+2. Halaman ringkasan pasien (BMI, kalori, bobot) → tombol "Tambah Konsultasi Baru".
+3. Halaman DATA PASIEN yang bisa diedit (JK, umur, BB, TB, aktivitas, penyakit
+   penyerta). Perubahan di sini TERSIMPAN ke data pasien. → tombol
+   "Jalankan Perhitungan MOORA".
+4. Halaman HASIL: rekomendasi TOP 7 menu per waktu makan beserta skor Yi.
+
+Perubahan pendukung:
+- Menu ditambah menjadi 10 per waktu makan (total 50), agar top 7 bermakna.
+  Jalankan: php artisan db:seed --class=MenuSeeder  (aman diulang).
+- Rekomendasi MOORA kini mengambil 7 teratas (sebelumnya 5).
+- Tombol "Kembali" tersedia di setiap halaman alur (ringkasan → pilih pasien,
+  data pasien → ringkasan, hasil → data pasien).
+
+WAJIB agar menu bertambah: php artisan db:seed --class=MenuSeeder
+
+## Revisi v53
+1. **Laporan Data Konsultasi** — kolom "Menu Terpilih" dan "Kebutuhan Kalori"
+   dihilangkan. Kini menampilkan: Tanggal Konsultasi, Pasien, Penyakit Penyerta,
+   dan Ditangani Ahli Gizi.
+2. **Tombol Konsultasi (Ahli Gizi)** — sebelumnya tidak berfungsi karena URL
+   pada tombol rusak (tanda kutip Blade tercampur dengan ekspresi Alpine).
+   Diperbaiki menjadi tautan langsung ke halaman konsултasi pasien terkait.
+3. **Profil Ahli Gizi** — informasi akun (nama/username/email) hanya bisa diubah
+   Operator lewat Manajemen User. Ahli gizi hanya dapat mengubah password.
+   Ditegakkan di tampilan (field terkunci), route (endpoint ubah nama dihapus),
+   dan controller (permintaan ubah nama ditolak).
+
+## Snapshot data pasien per konsultasi (v59)
+MASALAH: mengubah berat badan pada konsultasi baru ikut mengubah tampilan
+riwayat konsultasi lama, karena riwayat membaca data fisik dari record pasien
+yang hidup (yang diperbarui tiap konsultasi).
+
+PERBAIKAN: tiap konsultasi kini menyimpan SNAPSHOT data fisik pasien saat itu
+(jenis kelamin, umur, berat, tinggi, aktivitas) pada kolom snap_* di tabel
+konsultasi. Halaman Riwayat dan Cetak membaca dari snapshot ini, bukan dari
+data pasien terkini. Akibatnya:
+- Data pasien tetap boleh berubah tiap konsultasi (data terkini di master).
+- Riwayat & hasil konsultasi LAMA tidak ikut berubah — tetap seperti saat dibuat.
+- BMI, status gizi, kebutuhan kalori, dan menu memang sudah tersimpan sejak awal.
+
+Baris konsultasi lama (dibuat sebelum kolom snap_* ada) otomatis fallback ke
+data master pasien, jadi tidak error.
+
+WAJIB jalankan migrasi kolom baru:
+    php artisan migrate
+(kolom snap_* nullable, jadi migrate biasa cukup — data lama tidak terhapus.
+ Bila ingin bersih total: php artisan migrate:fresh --seed lalu
+ php artisan db:seed --class=MenuSeeder)
+
+## Detail Riwayat: data pasien lengkap + waktu WIB (v61)
+- Halaman Detail Konsultasi kini menampilkan blok data pasien lengkap
+  (jenis kelamin, umur, berat badan, tinggi badan, aktivitas, penyakit penyerta),
+  diambil dari snapshot konsultasi tersebut.
+- Tanggal & jam konsultasi ditampilkan dalam zona WIB (Asia/Jakarta) dan diberi
+  label "WIB", konsisten di halaman detail, panel riwayat, dan cetak.
+
+Catatan zona waktu server:
+Agar jam TERSIMPAN tepat sejak awal, set zona waktu aplikasi di file .env:
+    APP_TIMEZONE=Asia/Jakarta
+lalu jalankan: php artisan config:clear
+(Tampilan sudah dikonversi ke WIB apa pun setting server, tetapi menyetel
+ APP_TIMEZONE membuat data baru tersimpan konsisten.)
+
+## Detail konsultasi + waktu WIB (v61)
+1. Halaman Detail Konsultasi kini menampilkan data fisik lengkap pada header:
+   Berat, Tinggi, dan Aktivitas (diambil dari snapshot konsultasi tersebut).
+2. Semua tampilan tanggal/jam dikonversi ke WIB (Asia/Jakarta).
+
+PENTING agar waktu tersimpan juga tepat WIB (bukan mundur ~7 jam), tambahkan
+satu baris pada file .env, lalu simpan:
+
+    APP_TIMEZONE=Asia/Jakarta
+
+Kemudian jalankan:
+    php artisan config:clear
+    php artisan view:clear
+    php artisan optimize:clear
+
+Konsultasi yang dibuat SEBELUM perubahan ini waktunya sudah terlanjur tersimpan
+apa adanya; konsultasi baru akan memakai jam WIB yang benar.
+
+## Transisi halaman lebih mulus (v64)
+Ditambahkan View Transitions API pada CSS: saat pindah halaman atau refresh,
+Chrome/Edge modern menyilangkan (crossfade) antar halaman secara halus, bukan
+lagi kedipan putih yang kasar. Sidebar tetap diam (crossfade murni).
+- Browser lama otomatis mengabaikan & tetap berjalan normal (ada fallback fade
+  lembut pada konten utama).
+- Menghormati "prefers-reduced-motion" untuk aksesibilitas.
+
+Karena ini hanya perubahan CSS (resources/css/app.css), pastikan `npm run dev`
+sedang berjalan agar Vite memuat ulang gaya. Bila memakai build produksi,
+jalankan `npm run build`. Lalu Ctrl+Shift+R.
+
+## Perbaikan Import Excel/CSV menu (v64)
+MASALAH: file CSV dari Excel dengan regional Indonesia memakai ';' sebagai
+pemisah kolom dan ',' sebagai desimal. Deteksi pemisah sebelumnya hanya
+melihat baris pertama sehingga salah tebak — akibatnya seluruh isi baris
+masuk ke kolom nama dan angka menjadi kacau, serta baris kosong ";;;;;;;"
+ikut terimpor sebagai menu bernilai 0.
+
+PERBAIKAN:
+- Deteksi pemisah menguji ';' ',' TAB dan '|' pada 10 baris pertama, lalu
+  memilih yang menghasilkan jumlah kolom paling konsisten.
+- Penanda "sep=;" yang kadang ditulis Excel kini dihormati.
+- Baris yang seluruh selnya kosong otomatis dilewati.
+- Angka menerima format Indonesia maupun Inggris:
+  "300,9"→300.9  "1.500"→1500  "1.500,25"→1500.25  "1,500.25"→1500.25
+  Satuan yang ikut tertulis ("300 g", "61mg", "1.890 kkal") diabaikan.
+- Template unduhan kini menyertakan satu baris contoh.
+
+CATATAN: menu kacau yang terlanjur terimpor sebelumnya (mis. baris ";;;;;;;")
+perlu dihapus manual lewat tombol hapus di Manajemen Menu.
+
+## Bobot "Tanpa Penyakit Penyerta" tersambung Operator ↔ Ahli Gizi (v66)
+MASALAH: form data pasien punya opsi kosong "Tidak ada / Tanpa penyerta" yang
+menyimpan penyakit_id = NULL. Padahal "Tanpa Penyakit Penyerta" adalah penyakit
+tersendiri yang bobotnya dikelola Operator. Akibatnya pasien tanpa penyerta
+tidak memakai bobot dari Operator (bahkan MOORA tidak menghasilkan rekomendasi).
+
+PERBAIKAN:
+- Opsi kosong dihapus. Dropdown kini selalu memilih record penyakit yang nyata;
+  bila pasien belum punya penyakit, otomatis terpilih "Tanpa Penyakit Penyerta".
+- Sisi Ahli Gizi (ringkasan, MOORA, simpan) kini membaca bobot dari record
+  penyakit yang sama dengan yang diedit Operator. Untuk data pasien lama yang
+  terlanjur NULL, sistem otomatis memakai record "Tanpa Penyakit Penyerta"
+  sebagai cadangan, lalu ter-set permanen setelah konsultasi disimpan.
+
+Hasil: mengubah bobot "Tanpa Penyakit Penyerta" di Operator langsung berpengaruh
+pada perhitungan MOORA di Ahli Gizi (identik).

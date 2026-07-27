@@ -9,7 +9,7 @@ $p = ['nama'=>$pasienDb->nama,'jk'=>$pasienDb->jenisKelaminLabel(),'umur'=>$pasi
 $bmi = round($p['bb'] / (($p['tb']/100)**2), 1);
 $inisial = collect(explode(' ', $p['nama']))->map(fn($x)=>mb_substr($x,0,1))->take(2)->join('');
 $riwayat = $pasienDb->konsultasi->sortByDesc('created_at')->map(fn($k)=>[
-    'id'=>$k->id,'tgl'=>$k->created_at->translatedFormat('d M Y'),
+    'id'=>$k->id,'tgl'=>$k->created_at->copy()->timezone('Asia/Jakarta')->translatedFormat('d M Y'),
     'peny'=>$k->penyakit->nama ?? '—','kalori'=>(int)$k->kebutuhan_kalori,'status'=>$k->status_gizi,
 ])->values()->all();
 $terakhir = $riwayat[0] ?? null;

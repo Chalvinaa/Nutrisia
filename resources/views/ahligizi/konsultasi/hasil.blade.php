@@ -3,7 +3,9 @@
 
 @php
 use App\Models\Menu;
-$p = ['nama'=>$pasien->nama,'jk'=>$pasien->jenisKelaminLabel(),'umur'=>$pasien->umur,'penyakit'=>$pasien->penyakit->nama ?? 'Tanpa Penyerta'];
+$p = ['nama'=>$pasien->nama,'jk'=>$pasien->jenisKelaminLabel(),'umur'=>$pasien->umur,
+      'bb'=>(float)$pasien->berat_badan,'tb'=>(float)$pasien->tinggi_badan,'aktivitas'=>$pasien->aktivitas,
+      'penyakit'=>$pasien->penyakit->nama ?? 'Tanpa Penyerta'];
 $pemeriksa = auth()->user()->name;
 $tanggal = now()->translatedFormat('d M Y');
 $aturan = $pasien->penyakit->deskripsi ?? $pasien->penyakit->deskripsi_singkat ?? 'Terapkan pola makan diabetes seimbang sesuai kebutuhan kalori.';
@@ -28,12 +30,11 @@ foreach ($rekomendasi as $slug => $hasil) {
     <input type="hidden" name="pasien_id" value="{{ $pasien->id }}">
 
     {{-- Header --}}
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between mb-6">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between mb-4">
         <div class="print-area">
             <p class="font-display italic text-[15px] text-accent-600">Hasil Rekomendasi Konsultasi</p>
             <h1 class="font-display text-3xl font-semibold text-ink">{{ $p['nama'] }}</h1>
-            <p class="text-[12.5px] text-[#8b8578] mt-1">{{ $p['jk'] }} · {{ $p['umur'] }} tahun · Penyakit Penyerta: {{ $p['penyakit'] }}</p>
-            <p class="text-[12.5px] text-[#8b8578]">Diperiksa oleh: <span class="font-semibold text-ink">{{ $pemeriksa }}</span> · {{ $tanggal }}</p>
+            <p class="text-[12.5px] text-[#8b8578] mt-1">{{ $tanggal }} · Diperiksa oleh: <span class="font-semibold text-ink">{{ $pemeriksa }}</span></p>
         </div>
         <div class="flex flex-wrap gap-2 no-print">
             <a href="{{ route('ahligizi.konsultasi.print', ['pasien_id' => $pasien->id]) }}" class="rounded-full bg-[#e3edf1] text-[#4a6572] px-4 py-2.5 text-sm font-medium hover:bg-[#d6e5ec] transition">Cetak</a>
@@ -42,8 +43,24 @@ foreach ($rekomendasi as $slug => $hasil) {
         </div>
     </div>
 
+    {{-- Data pasien --}}
+    <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        @foreach([
+            ['Jenis Kelamin', $p['jk']],
+            ['Umur', $p['umur'].' tahun'],
+            ['Berat Badan', rtrim(rtrim(number_format($p['bb'],2,'.',''),'0'),'.').' kg'],
+            ['Tinggi Badan', rtrim(rtrim(number_format($p['tb'],2,'.',''),'0'),'.').' cm'],
+            ['Aktivitas', ucfirst(str_replace('_',' ', $p['aktivitas'] ?? '-'))],
+        ] as [$labelData, $nilaiData])
+            <div class="rounded-lg bg-[#fffdfa] border border-[#ece5d6] px-4 py-3">
+                <p class="text-[10.5px] uppercase tracking-wide text-[#8b8578]">{{ $labelData }}</p>
+                <p class="mt-0.5 text-sm font-semibold text-ink">{{ $nilaiData }}</p>
+            </div>
+        @endforeach
+    </div>
+
     {{-- Aturan diet --}}
-    <div class="rounded-lg bg-[#f3ece0] border border-[#e4ddd0] p-5 mb-5">
+    <div class="mt-6 rounded-lg bg-[#f3ece0] border border-[#e4ddd0] p-5 mb-5">
         <h3 class="font-display text-lg font-semibold text-ink">{{ $p['penyakit'] }}</h3>
         <p class="mt-1 text-sm text-[#6b6152] leading-relaxed">{{ $aturan }}</p>
     </div>
@@ -71,14 +88,27 @@ foreach ($rekomendasi as $slug => $hasil) {
     </div>
 
     {{-- Rekomendasi per waktu makan --}}
+    @php $adaHasil = collect($waktuMakan)->filter(fn($m) => count($m) > 0)->isNotEmpty(); @endphp
+
+    @unless($adaHasil)
+        <div class="rounded-lg border border-[#e4d3b4] bg-[#faf5ea] p-6 text-center">
+            <p class="font-display text-lg font-semibold text-ink">Belum ada rekomendasi menu</p>
+            <p class="mt-1 text-sm text-[#6b6152]">
+                Pasien ini belum memiliki penyakit penyerta dengan bobot kriteria, atau belum ada menu aktif
+                untuk dihitung. Tetapkan penyakit penyerta pasien dan pastikan menu tersedia di Manajemen Menu.
+            </p>
+        </div>
+    @endunless
+
     <div class="space-y-4">
         @foreach($waktuMakan as $waktu => $menus)
+            @continue(count($menus) === 0)
             @php $top = $menus[0]; @endphp
             <div class="rounded-lg bg-[#fffdfa] border border-[#ece5d6] overflow-hidden">
                 {{-- Header waktu makan --}}
                 <div class="flex items-center justify-between gap-3 px-6 py-4 border-b border-[#f3ede0]">
                     <h3 class="font-display text-lg font-semibold text-ink">{{ $waktu }}</h3>
-                    <span class="text-xs text-[#8b8578]">5 rekomendasi · ranking Yi</span>
+                    <span class="text-xs text-[#8b8578]">{{ count($menus) }} rekomendasi · ranking Yi</span>
                 </div>
 
                 {{-- Rekomendasi utama (#1) --}}
@@ -144,8 +174,8 @@ foreach ($rekomendasi as $slug => $hasil) {
 
     {{-- Navigasi --}}
     <div class="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between no-print">
-        <a href="{{ route('ahligizi.konsultasi.create', ['form' => 1]) }}" class="inline-flex items-center gap-1.5 text-sm font-medium text-[#8b8578] hover:text-brand-700">
-            <x-icon name="arrow-left" class="w-4 h-4"/> Kembali ke perhitungan
+        <a href="{{ route('ahligizi.konsultasi.create', ['form' => 1, 'pasien_id' => $pasien->id]) }}" class="inline-flex items-center gap-1.5 text-sm font-medium text-[#8b8578] hover:text-brand-700">
+            <x-icon name="arrow-left" class="w-4 h-4"/> Kembali ke data pasien
         </a>
         <x-button type="submit" icon="save">Simpan Hasil Konsultasi</x-button>
     </div>

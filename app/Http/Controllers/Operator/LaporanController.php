@@ -28,7 +28,7 @@ class LaporanController extends Controller
             'pasien'     => Pasien::with('penyakit')
                                 ->withMax('konsultasi', 'created_at')
                                 ->orderBy('nama')->get(),
-            'konsultasi' => Konsultasi::with(['pasien', 'ahliGizi', 'penyakit', 'hasilMenu.menu'])->latest()->get(),
+            'konsultasi' => Konsultasi::with(['pasien', 'ahliGizi', 'penyakit'])->latest()->get(),
             'menu'       => Menu::when($waktu, fn ($q) => $q->where('waktu_makan', $waktu))
                                 ->orderBy('waktu_makan')->orderBy('nama')->get(),
             'aktivitas'  => LogAktivitas::with('user')->latest()->get(),

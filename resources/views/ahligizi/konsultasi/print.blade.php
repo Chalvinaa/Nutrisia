@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Hasil Konsultasi — Siti Aminah</title>
+    <title>Hasil Konsultasi — {{ $p['nama'] }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -13,9 +13,9 @@
 use App\Models\Menu;
 if (isset($konsultasi) && $konsultasi) {
     $ps = $konsultasi->pasien;
-    $p = ['nama'=>$ps->nama,'jk'=>$ps->jenisKelaminLabel(),'umur'=>$ps->umur,'bb'=>(float)$ps->berat_badan,'tb'=>(float)$ps->tinggi_badan,
+    $p = ['nama'=>$ps->nama ?? '—','jk'=>$konsultasi->snapJenisKelaminLabel(),'umur'=>$konsultasi->snapUmur(),'bb'=>(float)$konsultasi->snapBerat(),'tb'=>(float)$konsultasi->snapTinggi(),
           'penyakit'=>$konsultasi->penyakit->nama ?? 'Tanpa Penyerta','bmi'=>$konsultasi->bmi,'status'=>$konsultasi->status_gizi,
-          'kalori'=>(int)$konsultasi->kebutuhan_kalori,'tgl'=>$konsultasi->created_at->translatedFormat('d F Y'),'gizi'=>$konsultasi->ahliGizi->name ?? '—'];
+          'kalori'=>(int)$konsultasi->kebutuhan_kalori,'tgl'=>$konsultasi->created_at->copy()->timezone('Asia/Jakarta')->translatedFormat('d F Y'),'gizi'=>$konsultasi->ahliGizi->name ?? '—'];
     $zat = ['Karbohidrat'=>$konsultasi->keb_karbohidrat.' g','Protein'=>$konsultasi->keb_protein.' g','Lemak'=>$konsultasi->keb_lemak.' g','Natrium'=>$konsultasi->keb_natrium.' mg','Serat'=>$konsultasi->keb_serat.' g'];
     $catatan = $konsultasi->catatan ?: '—';
     $rek = $rekomendasi;
@@ -123,5 +123,6 @@ foreach ($rek as $slug => $items) {
             </div>
         </div>
     </div>
+    <script>window.addEventListener('load', function(){ setTimeout(function(){ window.print(); }, 400); });</script>
 </body>
 </html>

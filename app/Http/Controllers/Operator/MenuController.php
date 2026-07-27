@@ -169,8 +169,33 @@ class MenuController extends Controller
                     continue;
                 }
 
-                $bersih = str_replace(',', '.', $asli);              // 10,5 → 10.5
-                $bersih = preg_replace('/[^0-9.\-]/', '', $bersih);  // buang "g", "mg", "kkal"
+                // Buang satuan yang ikut tertulis: "300 g", "61mg", "1.890 kkal"
+                $bersih = preg_replace('/[^0-9.,\-]/', '', $asli);
+
+                // Angka gaya Indonesia/Eropa vs Inggris:
+                //   "1.500"    → 1500   (titik = pemisah ribuan)
+                //   "10,5"     → 10.5   (koma = desimal)
+                //   "1.500,25" → 1500.25
+                //   "1,500.25" → 1500.25
+                $adaTitik = strpos($bersih, '.') !== false;
+                $adaKoma  = strpos($bersih, ',') !== false;
+
+                if ($adaTitik && $adaKoma) {
+                    // Pemisah desimal = tanda yang muncul PALING AKHIR
+                    if (strrpos($bersih, ',') > strrpos($bersih, '.')) {
+                        $bersih = str_replace('.', '', $bersih);   // titik = ribuan
+                        $bersih = str_replace(',', '.', $bersih);  // koma  = desimal
+                    } else {
+                        $bersih = str_replace(',', '', $bersih);   // koma = ribuan
+                    }
+                } elseif ($adaKoma) {
+                    $bersih = str_replace(',', '.', $bersih);      // 10,5 → 10.5
+                } elseif ($adaTitik) {
+                    // Titik sebagai ribuan bila polanya 1.500 / 1.500.000
+                    if (preg_match('/^-?\d{1,3}(\.\d{3})+$/', $bersih)) {
+                        $bersih = str_replace('.', '', $bersih);
+                    }
+                }
 
                 // Ada isinya tapi bukan angka (mis. "abc") → tandai rusak
                 if ($bersih === '' || ! is_numeric($bersih) || (float) $bersih < 0) {

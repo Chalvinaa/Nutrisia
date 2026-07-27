@@ -10,7 +10,7 @@ $stats = [
 ];
 $riwayat = $riwayatDb->map(fn($k)=>[
     'pasien'=>$k->pasien->nama ?? '—','penyakit'=>$k->penyakit->nama ?? '—',
-    'tanggal'=>$k->created_at->translatedFormat('d M Y'),
+    'tanggal'=>$k->created_at->copy()->timezone('Asia/Jakarta')->translatedFormat('d M Y'),
 ])->all();
 $distribusi = $distribusiDb->map(fn($d)=>['nama'=>$d['nama'],'count'=>$d['count']])->all();
 $maxCount = max(array_column($distribusi,'count') ?: [1]) ?: 1;

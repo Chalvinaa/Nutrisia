@@ -27,7 +27,8 @@ Route::middleware(['auth', 'role:ahli_gizi'])->prefix('ahli-gizi')->name('ahligi
 
     Route::get('/konsultasi',        [AhliGizi\KonsultasiController::class, 'index'])->name('konsultasi.index');
     Route::get('/konsultasi/create', [AhliGizi\KonsultasiController::class, 'create'])->name('konsultasi.create');
-    Route::get('/konsultasi/hasil',  [AhliGizi\KonsultasiController::class, 'hasil'])->name('konsultasi.hasil');
+    Route::post('/konsultasi/proses', [AhliGizi\KonsultasiController::class, 'proses'])->name('konsultasi.proses');
+    Route::get('/konsultasi/hasil',   [AhliGizi\KonsultasiController::class, 'hasil'])->name('konsultasi.hasil');
     Route::post('/konsultasi',       [AhliGizi\KonsultasiController::class, 'store'])->name('konsultasi.store');
     Route::get('/konsultasi/print',  [AhliGizi\KonsultasiController::class, 'print'])->name('konsultasi.print');
 
@@ -35,8 +36,9 @@ Route::middleware(['auth', 'role:ahli_gizi'])->prefix('ahli-gizi')->name('ahligi
     Route::get('/riwayat/{konsultasi}', [AhliGizi\RiwayatController::class, 'show'])->name('riwayat.show');
 
     Route::get('/profil',            [AhliGizi\ProfilController::class, 'edit'])->name('profil.edit');
-    Route::put('/profil',            [AhliGizi\ProfilController::class, 'update'])->name('profil.update');
     Route::put('/profil/password',   [AhliGizi\ProfilController::class, 'password'])->name('profil.password');
+    // Catatan: ahli gizi TIDAK dapat mengubah informasi akun (nama/username/email).
+    // Perubahan itu hanya lewat Operator > Manajemen User.
 });
 
 /* ===================== OPERATOR ===================== */

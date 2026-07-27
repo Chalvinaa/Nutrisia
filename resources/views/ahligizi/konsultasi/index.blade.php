@@ -17,7 +17,7 @@ $pasien = $pasienDb->map(fn($p)=>[
             <p class="font-display italic text-[15px] text-accent-600">Langkah 1 dari 2</p>
             <h2 class="font-display text-2xl font-semibold text-ink">Pilih Pasien untuk Konsultasi</h2>
         </div>
-        <x-button href="{{ route('ahligizi.pasien.create', ['from' => 'konsultasi']) }}" icon="plus">Tambah Pasien Baru</x-button>
+        <x-button :href="route('ahligizi.pasien.create', ['from' => 'konsultasi'])" icon="plus">Tambah Pasien Baru</x-button>
     </div>
 
     <div x-data="{
@@ -68,14 +68,16 @@ $pasien = $pasienDb->map(fn($p)=>[
                     </thead>
                     <tbody>
                         <template x-for="p in paged" :key="p.id">
-                            <tr @click="window.location = '/ahli-gizi/konsultasi/create?pasien_id=' + p.id"
-                                class="border-t border-[#f3ede0] hover:bg-[#faf5ea] cursor-pointer transition">
+                            <tr class="border-t border-[#f3ede0] hover:bg-[#faf5ea] transition">
                                 <td class="px-5 py-3 font-medium text-ink" x-text="p.nama"></td>
                                 <td class="px-5 py-3 text-[#8b8578]"><span x-text="p.jk"></span>, <span x-text="p.umur"></span> th</td>
                                 <td class="px-5 py-3 text-[#8b8578]"><span x-text="p.bb"></span>kg / <span x-text="p.tb"></span>cm</td>
                                 <td class="px-5 py-3 text-[#8b8578]" x-text="p.penyakit.join(', ')"></td>
                                 <td class="px-5 py-3 text-right">
-                                    <span class="inline-block rounded-full bg-[#f0e6d3] text-[#8a6a3f] px-3.5 py-1.5 text-xs font-medium">Konsultasi</span>
+                                    <a :href="'/ahli-gizi/konsultasi/create?pasien_id=' + p.id"
+                                       class="inline-flex items-center gap-1.5 rounded-full bg-accent-500 text-brand-950 px-4 py-2 text-xs font-semibold hover:bg-accent-600 transition">
+                                        <x-icon name="consult" class="w-3.5 h-3.5" /> Konsultasi
+                                    </a>
                                 </td>
                             </tr>
                         </template>

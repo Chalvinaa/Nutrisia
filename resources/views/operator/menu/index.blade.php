@@ -151,7 +151,7 @@ $menus = $menusDb->map(fn($m)=>[
                 Menu dengan nama sama pada kategori ini akan <span class="font-medium text-ink">diperbarui</span>, bukan digandakan.
             </p>
 
-            <a href="data:text/csv;charset=utf-8,nama,kalori,karbohidrat,protein,lemak,natrium,gula,serat%0A" download="template-menu.csv"
+            <a href="data:text/csv;charset=utf-8,nama,kalori,karbohidrat,protein,lemak,natrium,gula,serat%0AContoh%20Nasi%20Merah%20%2B%20Ayam,420,52,28,10,320,4,6%0A" download="template-menu.csv"
                class="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-accent-700 hover:text-accent-600">
                 <x-icon name="download" class="w-4 h-4"/> Unduh template
             </a>

@@ -39,16 +39,14 @@ class SpreadsheetReader
         // Buang BOM UTF-8 bila ada
         $isi = preg_replace('/^\xEF\xBB\xBF/', '', $isi);
 
-        // Tebak pemisah dari baris pertama
-        $barisPertama = strtok($isi, "\n") ?: '';
-        $pemisah = ',';
-        foreach ([';' => substr_count($barisPertama, ';'),
-                  "\t" => substr_count($barisPertama, "\t"),
-                  ','  => substr_count($barisPertama, ',')] as $kar => $jml) {
-            if ($jml > substr_count($barisPertama, $pemisah)) {
-                $pemisah = $kar;
-            }
+        // Excel kadang menulis penanda "sep=;" pada baris pertama
+        $pemisahPaksa = null;
+        if (preg_match('/^sep=(.)\r?\n/i', $isi, $m)) {
+            $pemisahPaksa = $m[1];
+            $isi = preg_replace('/^sep=.\r?\n/i', '', $isi);
         }
+
+        $pemisah = $pemisahPaksa ?? $this->tebakPemisah($isi);
 
         $rows = [];
         $fh = fopen('php://temp', 'r+');
@@ -58,11 +56,74 @@ class SpreadsheetReader
             if ($data === [null] || $data === false) {
                 continue;
             }
-            $rows[] = array_map(fn ($v) => trim((string) $v), $data);
+            $baris = array_map(fn ($v) => trim((string) $v), $data);
+
+            // Lewati baris yang seluruh selnya kosong (mis. ";;;;;;;")
+            if (implode('', $baris) === '') {
+                continue;
+            }
+            $rows[] = $baris;
         }
         fclose($fh);
 
         return $rows;
+    }
+
+    /**
+     * Tebak pemisah kolom CSV.
+     *
+     * Pemisah tidak cukup ditebak dari baris pertama saja: file Excel dengan
+     * regional Indonesia/Eropa memakai ';' sebagai pemisah DAN ',' sebagai
+     * desimal, sehingga menghitung ',' bisa menyesatkan. Karena itu tiap
+     * kandidat diuji pada beberapa baris, lalu dipilih yang menghasilkan
+     * jumlah kolom paling konsisten (dan lebih dari satu kolom).
+     */
+    private function tebakPemisah(string $isi): string
+    {
+        // Ambil maksimal 10 baris pertama yang tidak kosong
+        $baris = [];
+        foreach (preg_split("/\r\n|\n|\r/", $isi) as $b) {
+            if (trim($b) !== '') {
+                $baris[] = $b;
+            }
+            if (count($baris) >= 10) {
+                break;
+            }
+        }
+        if (! $baris) {
+            return ',';
+        }
+
+        $terbaik = ',';
+        $skorTerbaik = -1;
+
+        foreach ([';', ',', "\t", '|'] as $kandidat) {
+            $jumlahKolom = [];
+            foreach ($baris as $b) {
+                $sel = str_getcsv($b, $kandidat);
+                $jumlahKolom[] = count($sel);
+            }
+
+            $maks = max($jumlahKolom);
+            if ($maks < 2) {
+                continue; // pemisah ini tidak memecah apa pun
+            }
+
+            // Konsisten = banyak baris punya jumlah kolom yang sama dengan modus
+            $modus = array_count_values($jumlahKolom);
+            arsort($modus);
+            $seringMuncul = reset($modus);
+
+            // Skor: utamakan konsistensi, lalu jumlah kolom
+            $skor = ($seringMuncul * 100) + $maks;
+
+            if ($skor > $skorTerbaik) {
+                $skorTerbaik = $skor;
+                $terbaik = $kandidat;
+            }
+        }
+
+        return $terbaik;
     }
 
     // ──────────────────────────── XLSX ────────────────────────────

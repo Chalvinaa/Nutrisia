@@ -11,20 +11,18 @@ if ($jenis === 'pasien') {
         'rows'=>$dataDb->map(fn($p)=>[
             $p->nama, $p->jenisKelaminLabel(), $p->umur.' th',
             rtrim(rtrim($p->berat_badan,'0'),'.').' kg / '.rtrim(rtrim($p->tinggi_badan,'0'),'.').' cm',
-            $p->penyakit->nama ?? '—', $p->created_at->translatedFormat('d M Y'),
+            $p->penyakit->nama ?? '—', $p->created_at->copy()->timezone('Asia/Jakarta')->translatedFormat('d M Y'),
             $p->konsultasi_max_created_at
                 ? \Illuminate\Support\Carbon::parse($p->konsultasi_max_created_at)->translatedFormat('d M Y')
                 : 'Belum pernah',
         ])->values()->all()];
 } elseif ($jenis === 'konsultasi') {
     $r = ['judul'=>'Data Konsultasi','dateCol'=>0,
-        'cols'=>['Tanggal','Pasien','Penyakit Penyerta','Kebutuhan Kalori','Menu Terpilih (Pagi)','Ahli Gizi'],
+        'cols'=>['Tanggal Konsultasi','Pasien','Penyakit Penyerta','Ditangani Ahli Gizi'],
         'rows'=>$dataDb->map(function($k){
-            $pagi = optional($k->hasilMenu->where('waktu_makan','pagi')->firstWhere('ranking',1))->menu;
             return [
-                $k->created_at->translatedFormat('d M Y'), $k->pasien->nama ?? '—',
-                $k->penyakit->nama ?? '—', number_format($k->kebutuhan_kalori,0,',','.').' kkal',
-                $pagi->nama ?? '—', $k->ahliGizi->name ?? '—',
+                $k->created_at->copy()->timezone('Asia/Jakarta')->translatedFormat('d M Y'), $k->pasien->nama ?? '—',
+                $k->penyakit->nama ?? '—', $k->ahliGizi->name ?? '—',
             ];
         })->values()->all()];
 } elseif ($jenis === 'menu') {
@@ -40,7 +38,7 @@ if ($jenis === 'pasien') {
     $r = ['judul'=>'Log Aktivitas','dateCol'=>0,
         'cols'=>['Tanggal','Jam','User','Peran','Aktivitas'],
         'rows'=>$dataDb->map(fn($l)=>[
-            $l->created_at->translatedFormat('d M Y'), $l->created_at->format('H:i'),
+            $l->created_at->copy()->timezone('Asia/Jakarta')->translatedFormat('d M Y'), $l->created_at->copy()->timezone('Asia/Jakarta')->format('H:i'),
             $l->user->name ?? 'Sistem', optional($l->user)->isOperator() ? 'Operator' : (optional($l->user)->role ? 'Ahli Gizi' : '—'), $l->aktivitas,
         ])->values()->all()];
 }
