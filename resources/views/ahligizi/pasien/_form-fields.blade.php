@@ -1,7 +1,7 @@
 @php
 $p = $p ?? [];
-$lbl = 'block text-[11.5px] uppercase tracking-wide text-[#8b8578] mb-1.5';
-$inp = 'w-full rounded-[5px] border border-[#e4ddd0] bg-[#fbf9f5] px-3.5 py-2.5 text-sm text-ink placeholder:text-[#8b8578]/70 focus:outline-none focus:border-accent-500';
+$lbl = 'block text-[11.5px] uppercase tracking-wide text-[#64748b] mb-1.5';
+$inp = 'w-full rounded-[5px] border border-[#e2e8f0] bg-[#f8fafc] px-3.5 py-2.5 text-sm text-ink placeholder:text-[#64748b]/70 focus:outline-none focus:border-accent-500';
 $jkNow = $p['jk'] ?? null;
 $aktNow = strtolower($p['aktivitas'] ?? '');
 $penyNow = isset($p['penyakit']) ? (is_array($p['penyakit']) ? ($p['penyakit'][0] ?? '') : $p['penyakit']) : '';
@@ -21,8 +21,9 @@ $penyNow = isset($p['penyakit']) ? (is_array($p['penyakit']) ? ($p['penyakit'][0
         </select>
     </div>
     <div>
-        <label class="{{ $lbl }}">Umur (tahun)</label>
-        <input type="number" min="0" name="umur" value="{{ $p['umur'] ?? '' }}" placeholder="mis. 54" class="{{ $inp }}" required />
+        <label class="{{ $lbl }}">Tanggal Lahir</label>
+        <input type="date" name="tanggal_lahir" value="{{ $p['tgl_lahir'] ?? '' }}" max="{{ date('Y-m-d') }}" class="{{ $inp }}" required />
+        @if(!empty($p['umur']))<p class="mt-1 text-xs text-[#64748b]">Umur saat ini: {{ $p['umur'] }} tahun (otomatis)</p>@endif
     </div>
 </div>
 
@@ -54,5 +55,5 @@ $penyNow = isset($p['penyakit']) ? (is_array($p['penyakit']) ? ($p['penyakit'][0
             <option value="{{ $peny->id }}" @selected((string)($p['penyakit_id'] ?? '') === (string)$peny->id)>{{ $peny->nama }}</option>
         @endforeach
     </select>
-    <p class="mt-1.5 text-xs text-[#8b8578]">Menentukan bobot kriteria MOORA.</p>
+    <p class="mt-1.5 text-xs text-[#64748b]">Menentukan bobot kriteria MOORA.</p>
 </div>

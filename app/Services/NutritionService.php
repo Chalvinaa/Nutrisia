@@ -39,7 +39,45 @@ class NutritionService
             'lemak'       => round(($kalori * 0.25) / 9, 1),   // 25% : 9 kkal/g
             'natrium'     => 1500,                              // mg (batas diet DM+HT)
             'serat'       => 30,                                // g
+            // Pembagian kalori per waktu makan (PERKENI 2024):
+            // pagi 20%, selingan 10%, siang 30%, selingan 15%, malam 25%
+            'per_waktu'   => $this->pembagianWaktuMakan($kalori),
         ];
+    }
+
+    /** Pembagian kalori harian ke tiap waktu makan */
+    private function pembagianWaktuMakan(float $kalori): array
+    {
+        // Nilai default bila tabel belum ada / kosong (fallback aman)
+        $porsi = [
+            ['key' => 'pagi',           'label' => 'Makan Pagi',     'persen' => 20],
+            ['key' => 'selingan-siang', 'label' => 'Selingan Siang', 'persen' => 10],
+            ['key' => 'siang',          'label' => 'Makan Siang',    'persen' => 30],
+            ['key' => 'selingan-sore',  'label' => 'Selingan Sore',  'persen' => 15],
+            ['key' => 'malam',          'label' => 'Makan Malam',    'persen' => 25],
+        ];
+
+        // Ambil persentase yang dapat diatur Operator dari basis data (jika tersedia)
+        try {
+            $rows = \App\Models\PembagianMakan::aktif()->urut()->get();
+            if ($rows->isNotEmpty()) {
+                $porsi = $rows->map(fn ($r) => [
+                    'key'    => $r->waktu_makan,
+                    'label'  => $r->label,
+                    'persen' => (float) $r->persentase,
+                ])->all();
+            }
+        } catch (\Throwable $e) {
+            // biarkan memakai nilai default
+        }
+        // Normalisasi terhadap total persentase aktif (agar kalori selalu terbagi penuh
+        // meski ada waktu makan yang dinonaktifkan sehingga totalnya tidak 100%).
+        $totalPersen = array_sum(array_column($porsi, 'persen'));
+        $pembagi = $totalPersen > 0 ? $totalPersen : 100;
+        return array_map(function ($p) use ($kalori, $pembagi) {
+            $p['kalori'] = round($kalori * $p['persen'] / $pembagi, 0);
+            return $p;
+        }, $porsi);
     }
 
     /** Klasifikasi BMI Asia-Pasifik */
@@ -84,6 +122,8 @@ class NutritionService
                + ($basal * $aktivitas)
                + ($basal * $status['koreksi']);
 
-        return max($total, 800); // jaga-jaga batas bawah wajar
+        // Batasi ke rentang kebutuhan kalori diet DM sesuai pedoman: 1.300–2.500 kkal/hari
+        // (mencegah hasil tidak wajar akibat penumpukan koreksi umur/status gizi/aktivitas).
+        return max(1300, min($total, 2500));
     }
 }

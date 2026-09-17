@@ -29,12 +29,22 @@ class BobotController extends Controller
     {
         $penyakit->load('kriteria');
 
+        $maxBobot = (float) $penyakit->kriteria->max(fn ($k) => (float) $k->pivot->bobot);
+        if ($maxBobot <= 0) { $maxBobot = 1; }
+
         return view('operator.bobot.edit', [
-            'kriteriaDb'   => Kriteria::orderBy('id')->get(),
-            'penyakitOpsi' => Penyakit::orderBy('nama')->get(),
-            'penyakit'     => $penyakit,
-            'bobotNow'     => $penyakit->kriteria->mapWithKeys(fn ($k) => [$k->id => (float) $k->pivot->bobot]),
-            'tipeNow'      => $penyakit->kriteria->mapWithKeys(fn ($k) => [$k->id => $k->pivot->tipe ?? $k->tipe]),
+            'kriteriaDb'     => Kriteria::orderBy('id')->get(),
+            'penyakitOpsi'   => Penyakit::orderBy('nama')->get(),
+            'penyakit'       => $penyakit,
+            'kepentinganNow' => $penyakit->kriteria->mapWithKeys(function ($k) use ($maxBobot) {
+                $kp = $k->pivot->kepentingan;
+                if ($kp === null || (int) $kp < 1) {
+                    // Data lama belum punya nilai kepentingan: turunkan dari bobot (skala 1-10)
+                    $kp = max(1, min(10, (int) round(((float) $k->pivot->bobot) / $maxBobot * 10)));
+                }
+                return [$k->id => (int) $kp];
+            }),
+            'tipeNow'        => $penyakit->kriteria->mapWithKeys(fn ($k) => [$k->id => $k->pivot->tipe ?? $k->tipe]),
         ]);
     }
 
@@ -55,21 +65,18 @@ class BobotController extends Controller
     private function simpan(Request $request, ?Penyakit $penyakit = null)
     {
         $data = $request->validate([
-            'penyakit_id' => ['required', 'exists:penyakit,id'],
-            'bobot'       => ['required', 'array'],
-            'bobot.*'     => ['required', 'numeric', 'min:0', 'max:1'],
-            'tipe'        => ['required', 'array'],
-            'tipe.*'      => ['required', Rule::in(['cost', 'benefit'])],
+            'penyakit_id'   => ['required', 'exists:penyakit,id'],
+            'kepentingan'   => ['required', 'array'],
+            'kepentingan.*' => ['required', 'integer', 'min:1', 'max:10'],
+            'tipe'          => ['required', 'array'],
+            'tipe.*'        => ['required', Rule::in(['cost', 'benefit'])],
         ], [
-            'tipe.*.in' => 'Jenis kriteria harus Cost atau Benefit.',
+            'kepentingan.*.required' => 'Tingkat kepentingan tiap kriteria wajib diisi.',
+            'kepentingan.*.integer'  => 'Tingkat kepentingan harus berupa angka 1-10.',
+            'kepentingan.*.min'      => 'Tingkat kepentingan minimal 1.',
+            'kepentingan.*.max'      => 'Tingkat kepentingan maksimal 10.',
+            'tipe.*.in'              => 'Jenis kriteria harus Cost atau Benefit.',
         ]);
-
-        // Total bobot wajib 1.00 (toleransi kecil untuk pembulatan)
-        if (abs(array_sum($data['bobot']) - 1) > 0.001) {
-            return back()
-                ->withErrors(['bobot' => 'Total bobot harus 1.00 (100%). Saat ini '.number_format(array_sum($data['bobot']), 2).'.'])
-                ->withInput();
-        }
 
         // Minimal satu kriteria benefit, agar Yi tidak selalu negatif murni
         if (! in_array('benefit', $data['tipe'], true)) {
@@ -78,20 +85,29 @@ class BobotController extends Controller
                 ->withInput();
         }
 
+        // Normalisasi: bobot = nilai kepentingan / total seluruh kepentingan (total bobot = 1)
+        $total = array_sum($data['kepentingan']);
+        if ($total <= 0) {
+            return back()
+                ->withErrors(['kepentingan' => 'Total tingkat kepentingan harus lebih dari 0.'])
+                ->withInput();
+        }
+
         $penyakit ??= Penyakit::findOrFail($data['penyakit_id']);
 
         $sync = [];
-        foreach ($data['bobot'] as $kriteriaId => $nilai) {
+        foreach ($data['kepentingan'] as $kriteriaId => $nilai) {
             $sync[$kriteriaId] = [
-                'bobot' => $nilai,
-                'tipe'  => $data['tipe'][$kriteriaId] ?? 'cost',
+                'kepentingan' => (int) $nilai,
+                'bobot'       => round($nilai / $total, 4),
+                'tipe'        => $data['tipe'][$kriteriaId] ?? 'cost',
             ];
         }
         $penyakit->kriteria()->sync($sync);
 
-        LogAktivitas::catat("Mengubah bobot & jenis kriteria: {$penyakit->nama}");
+        LogAktivitas::catat("Mengubah tingkat kepentingan & jenis kriteria: {$penyakit->nama}");
 
         return redirect()->route('operator.bobot.index')
-            ->with('status', "Bobot kriteria {$penyakit->nama} berhasil disimpan.");
+            ->with('status', "Bobot kriteria {$penyakit->nama} berhasil dihitung & disimpan.");
     }
 }

@@ -42,24 +42,24 @@ $riwayat = $riwayatDb->map(fn($k)=>[
                 });
             }
         }"
-        class="rounded-lg bg-[#fffdfa] border border-[#ece5d6] overflow-hidden">
+        class="rounded-lg bg-[#ffffff] border border-[#e2e8f0] shadow-sm overflow-hidden">
 
         {{-- Toolbar --}}
-        <div class="flex flex-col gap-3 p-4 lg:flex-row lg:items-center border-b border-[#f3ede0]">
-            <div class="flex items-center gap-2 rounded-md border border-[#e4ddd0] bg-[#fbf9f5] px-3 py-2.5 text-sm lg:w-72">
-                <x-icon name="search" class="w-4 h-4 text-[#8b8578]" />
+        <div class="flex flex-col gap-3 p-4 lg:flex-row lg:items-center border-b border-[#eef2f7]">
+            <div class="flex items-center gap-2 rounded-md border border-[#e2e8f0] bg-[#f8fafc] px-3 py-2.5 text-sm lg:w-72">
+                <x-icon name="search" class="w-4 h-4 text-[#64748b]" />
                 <input type="text" x-model="search" placeholder="Cari nama pasien..."
-                       class="w-full bg-transparent text-ink placeholder:text-[#8b8578]/70 focus:outline-none" />
+                       class="w-full bg-transparent text-ink placeholder:text-[#64748b]/70 focus:outline-none" />
             </div>
             <select x-model="disease"
-                    class="rounded-md border border-[#e4ddd0] bg-[#fbf9f5] px-3 py-2.5 text-sm text-[#6b7680] focus:outline-none focus:border-accent-500 lg:w-60">
+                    class="rounded-md border border-[#e2e8f0] bg-[#f8fafc] px-3 py-2.5 text-sm text-[#64748b] focus:outline-none focus:border-accent-500 lg:w-60">
                 <option value="">Semua penyakit penyerta</option>
                 @foreach($penyakitOptions as $p)
                     <option value="{{ $p }}">{{ $p }}</option>
                 @endforeach
             </select>
             <select x-model="sort"
-                    class="rounded-md border border-[#e4ddd0] bg-[#fbf9f5] px-3 py-2.5 text-sm text-[#6b7680] focus:outline-none focus:border-accent-500 lg:w-52 lg:ml-auto">
+                    class="rounded-md border border-[#e2e8f0] bg-[#f8fafc] px-3 py-2.5 text-sm text-[#64748b] focus:outline-none focus:border-accent-500 lg:w-52 lg:ml-auto">
                 <option value="tanggal-baru">Tanggal (terbaru)</option>
                 <option value="tanggal-lama">Tanggal (terlama)</option>
                 <option value="nama-asc">Nama (A → Z)</option>
@@ -70,7 +70,7 @@ $riwayat = $riwayatDb->map(fn($k)=>[
         <div class="overflow-x-auto scroll-slim">
             <table class="w-full text-sm min-w-[640px]">
                 <thead>
-                    <tr class="text-center text-[11.5px] uppercase tracking-wide text-[#8b8578] bg-[#f8f4ec]">
+                    <tr class="text-center text-[11.5px] uppercase tracking-wide text-[#64748b] bg-[#eef2f7]">
                         <th class="px-5 py-3 font-medium">Tanggal</th>
                         <th class="px-5 py-3 font-medium">Nama</th>
                         <th class="px-5 py-3 font-medium">Penyakit Penyerta</th>
@@ -80,11 +80,11 @@ $riwayat = $riwayatDb->map(fn($k)=>[
                 </thead>
                 <tbody>
                     <template x-for="r in paged" :key="r.id">
-                        <tr class="border-t border-[#f3ede0] hover:bg-[#faf5ea] transition text-center">
+                        <tr class="border-t border-[#eef2f7] hover:bg-[#faf5ea] transition text-center">
                             <td class="px-5 py-3.5 text-ink" x-text="r.tgl"></td>
                             <td class="px-5 py-3.5 font-medium text-ink" x-text="r.pasien"></td>
-                            <td class="px-5 py-3.5 text-[#8b8578]" x-text="r.penyakit"></td>
-                            <td class="px-5 py-3.5 text-ink"><span x-text="r.kalori.toLocaleString('id-ID')"></span> <span class="text-[#8b8578] text-xs">kkal</span></td>
+                            <td class="px-5 py-3.5 text-[#64748b]" x-text="r.penyakit"></td>
+                            <td class="px-5 py-3.5 text-ink"><span x-text="r.kalori.toLocaleString('id-ID')"></span> <span class="text-[#64748b] text-xs">kkal</span></td>
                             <td class="px-5 py-3.5">
                                 <a :href="'/ahli-gizi/riwayat/' + r.id"
                                    class="inline-flex items-center gap-1 text-sm font-medium text-accent-700 hover:text-accent-600 transition">
@@ -95,7 +95,7 @@ $riwayat = $riwayatDb->map(fn($k)=>[
                         </tr>
                     </template>
                     <tr x-show="result.length === 0">
-                        <td colspan="5" class="px-5 py-10 text-center text-[#8b8578]">
+                        <td colspan="5" class="px-5 py-10 text-center text-[#64748b]">
                             Tidak ada riwayat yang cocok dengan pencarian/filter.
                         </td>
                     </tr>

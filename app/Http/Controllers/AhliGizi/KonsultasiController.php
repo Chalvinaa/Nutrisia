@@ -2,7 +2,7 @@
 namespace App\Http\Controllers\AhliGizi;
 
 use App\Http\Controllers\Controller;
-use App\Models\{Pasien, Penyakit, Konsultasi, KonsultasiMenu, LogAktivitas};
+use App\Models\{Pasien, Penyakit, Konsultasi, KonsultasiMenu, LogAktivitas, Moora, Kriteria};
 use App\Services\MooraService;
 use App\Services\NutritionService;
 use Illuminate\Http\Request;
@@ -60,8 +60,6 @@ class KonsultasiController extends Controller
     {
         $data = $request->validate([
             'pasien_id'     => ['required', 'exists:pasien,id'],
-            'jenis_kelamin' => ['required', Rule::in(['L', 'P'])],
-            'umur'          => ['required', 'integer', 'min:1', 'max:120'],
             'berat_badan'   => ['required', 'numeric', 'min:1', 'max:400'],
             'tinggi_badan'  => ['required', 'numeric', 'min:1', 'max:250'],
             'aktivitas'     => ['required', Rule::in(['istirahat', 'ringan', 'sedang', 'berat', 'sangat_berat'])],
@@ -70,8 +68,6 @@ class KonsultasiController extends Controller
 
         $pasien = Pasien::findOrFail($data['pasien_id']);
         $pasien->update([
-            'jenis_kelamin' => $data['jenis_kelamin'],
-            'umur'          => $data['umur'],
             'berat_badan'   => $data['berat_badan'],
             'tinggi_badan'  => $data['tinggi_badan'],
             'aktivitas'     => $data['aktivitas'],
@@ -91,23 +87,59 @@ class KonsultasiController extends Controller
         $rekomendasi = $penyakitPakai
             ? $moora->rekomendasi($penyakitPakai->load('kriteria'))
             : [];
+        $paket = MooraService::paketkan($rekomendasi);
+        $detailMoora = $penyakitPakai ? $moora->detailPerWaktu($penyakitPakai) : [];
 
-        return view('ahligizi.konsultasi.hasil', compact('pasien', 'hitung', 'rekomendasi'));
+        return view('ahligizi.konsultasi.hasil', compact('pasien', 'hitung', 'rekomendasi', 'paket', 'detailMoora'));
+    }
+
+    public function detailPerhitungan(Request $request, MooraService $moora, NutritionService $gizi)
+    {
+        $pasien = Pasien::with('penyakit')->findOrFail($request->pasien_id);
+        $hitung = $gizi->hitung($pasien);
+        $penyakitPakai = $this->pastikanPenyakit($pasien);
+        $detailMoora = $penyakitPakai ? $moora->detailPerWaktu($penyakitPakai) : [];
+
+        return view('ahligizi.konsultasi.detail', compact('pasien', 'hitung', 'penyakitPakai', 'detailMoora'));
+    }
+
+    /** Halaman penyesuaian: catatan per waktu makan. */
+    public function sesuaikan(Request $request, MooraService $moora, NutritionService $gizi)
+    {
+        $pasien = Pasien::with('penyakit')->findOrFail($request->pasien_id);
+        $hitung = $gizi->hitung($pasien);
+        $penyakitPakai = $this->pastikanPenyakit($pasien);
+        $rekomendasi = $penyakitPakai
+            ? $moora->rekomendasi($penyakitPakai->load('kriteria'))
+            : [];
+        $paket = MooraService::paketkan($rekomendasi);
+
+        return view('ahligizi.konsultasi.sesuaikan', compact('pasien', 'hitung', 'rekomendasi', 'paket'));
     }
 
     // Simpan hasil konsultasi + catatan
     public function store(Request $request, MooraService $moora, NutritionService $gizi)
     {
         $request->validate([
-            'pasien_id' => ['required', 'exists:pasien,id'],
-            'catatan'   => ['nullable', 'string'],
+            'pasien_id'        => ['required', 'exists:pasien,id'],
+            'catatan'          => ['nullable', 'string'],
+            'catatan_paket'    => ['nullable', 'array'],
+            'catatan_paket.*'  => ['nullable', 'string'],
         ]);
+
+        // Hanya simpan catatan per paket yang benar-benar diisi (disimpan di kolom catatan_waktu, dikunci nomor paket).
+        $catatanWaktu = collect($request->input('catatan_paket', []))
+            ->map(fn ($v) => trim((string) $v))
+            ->filter(fn ($v) => $v !== '')
+            ->all();
         $pasien = Pasien::with('penyakit')->findOrFail($request->pasien_id);
         $hitung = $gizi->hitung($pasien);
         $penyakitPakai = $this->pastikanPenyakit($pasien);
         $rekomendasi = $penyakitPakai ? $moora->rekomendasi($penyakitPakai->load('kriteria')) : [];
+        $detailMoora = $penyakitPakai ? $moora->detailPerWaktu($penyakitPakai) : [];
+        $kriteriaMap = Kriteria::pluck('id', 'kode');
 
-        $konsultasi = DB::transaction(function () use ($pasien, $hitung, $rekomendasi, $request) {
+        $konsultasi = DB::transaction(function () use ($pasien, $hitung, $rekomendasi, $detailMoora, $kriteriaMap, $request, $catatanWaktu) {
             $k = Konsultasi::create([
                 'pasien_id' => $pasien->id, 'user_id' => Auth::id(), 'penyakit_id' => $pasien->penyakit_id,
                 // Snapshot data fisik pasien saat konsultasi ini dibuat
@@ -119,6 +151,7 @@ class KonsultasiController extends Controller
                 'keb_protein' => $hitung['protein'], 'keb_lemak' => $hitung['lemak'],
                 'keb_natrium' => $hitung['natrium'], 'keb_serat' => $hitung['serat'],
                 'catatan' => $request->catatan,
+                'catatan_waktu' => $catatanWaktu ?: null,
             ]);
             foreach ($rekomendasi as $waktu => $hasil) {
                 foreach ($hasil as $row) {
@@ -128,6 +161,31 @@ class KonsultasiController extends Controller
                     ]);
                 }
             }
+            // Simpan detail perhitungan MOORA (per menu x kriteria x waktu makan)
+            $now = now();
+            $mooraRows = [];
+            foreach ($detailMoora as $waktu => $d) {
+                foreach ($d['baris'] as $b) {
+                    foreach ($d['kriteria'] as $kk) {
+                        $sel = $b['sel'][$kk['kode']];
+                        $mooraRows[] = [
+                            'konsultasi_id' => $k->id,
+                            'menu_id'       => $b['menu']->id,
+                            'kriteria_id'   => $kriteriaMap[$kk['kode']] ?? null,
+                            'waktu_makan'   => $waktu,
+                            'nilai'         => $sel['nilai'],
+                            'normalisasi'   => $sel['norm'],
+                            'terbobot'      => $sel['terbobot'],
+                            'created_at'    => $now,
+                            'updated_at'    => $now,
+                        ];
+                    }
+                }
+            }
+            if (! empty($mooraRows)) {
+                Moora::insert($mooraRows);
+            }
+
             LogAktivitas::catat("Menyimpan hasil konsultasi {$pasien->nama}");
             return $k;
         });
@@ -140,14 +198,17 @@ class KonsultasiController extends Controller
     {
         if ($request->konsultasi) {
             $k = Konsultasi::with(['pasien.penyakit', 'ahliGizi', 'penyakit', 'hasilMenu.menu'])->findOrFail($request->konsultasi);
-            $rekomendasi = $k->hasilMenu->groupBy('waktu_makan')->map(fn ($g) => $g->sortBy('ranking')->values());
-            return view('ahligizi.konsultasi.print', ['konsultasi' => $k, 'rekomendasi' => $rekomendasi]);
+            $rekArr = $k->hasilMenu->groupBy('waktu_makan')
+                ->map(fn ($g) => $g->sortBy('ranking')->values()
+                    ->map(fn ($r) => ['menu' => $r->menu, 'yi' => $r->yi_score, 'ranking' => $r->ranking])->all())->all();
+            $paket = MooraService::paketkan($rekArr);
+            return view('ahligizi.konsultasi.print', ['konsultasi' => $k, 'paket' => $paket]);
         }
         $pasien = Pasien::with('penyakit')->findOrFail($request->pasien_id);
         return view('ahligizi.konsultasi.print', [
             'konsultasi' => null, 'pasien' => $pasien,
             'hitung' => $gizi->hitung($pasien),
-            'rekomendasi' => $pasien->penyakit ? $moora->rekomendasi($pasien->penyakit->load('kriteria')) : [],
+            'paket' => $pasien->penyakit ? MooraService::paketkan($moora->rekomendasi($pasien->penyakit->load('kriteria'))) : [],
         ]);
     }
 }

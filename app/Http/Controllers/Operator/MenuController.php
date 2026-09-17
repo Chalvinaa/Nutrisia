@@ -11,17 +11,33 @@ class MenuController extends Controller
 {
     private function rules(): array
     {
+        $gizi = ['required', 'numeric', 'gt:0'];
         return [
-            'nama' => ['required', 'string', 'max:255'],
-            'kalori' => ['required', 'numeric', 'min:0'], 'karbohidrat' => ['required', 'numeric', 'min:0'],
-            'protein' => ['required', 'numeric', 'min:0'], 'lemak' => ['required', 'numeric', 'min:0'],
-            'natrium' => ['required', 'numeric', 'min:0'], 'gula' => ['required', 'numeric', 'min:0'],
-            'serat' => ['required', 'numeric', 'min:0'], 'saran' => ['nullable', 'string'],
+            'nama'        => ['required', 'string', 'max:255'],
+            'kalori'      => $gizi, 'karbohidrat' => $gizi,
+            'protein'     => $gizi, 'lemak'       => $gizi,
+            'natrium'     => $gizi, 'gula'        => $gizi,
+            'serat'       => $gizi,
         ];
+    }
+
+    /** Pesan validasi agar nilai gizi 0/kosong ditolak dengan jelas. */
+    private function messages(): array
+    {
+        $m = ['nama.required' => 'Nama menu wajib diisi.'];
+        foreach ([
+            'kalori'=>'Kalori','karbohidrat'=>'Karbohidrat','protein'=>'Protein',
+            'lemak'=>'Lemak','natrium'=>'Natrium','gula'=>'Gula','serat'=>'Serat',
+        ] as $k=>$label) {
+            $m["{$k}.required"] = "{$label} wajib diisi.";
+            $m["{$k}.numeric"]  = "{$label} harus berupa angka.";
+            $m["{$k}.gt"]       = "{$label} harus lebih dari 0 (tidak boleh kosong atau nol).";
+        }
+        return $m;
     }
     private function valid(string $kategori): string
     {
-        abort_unless(array_key_exists($kategori, Menu::WAKTU), 404);
+        abort_unless(array_key_exists($kategori, Menu::waktuList()), 404);
         return $kategori;
     }
     public function index(string $kategori)
@@ -31,7 +47,7 @@ class MenuController extends Controller
             'kategori' => $kategori,
             'menusDb'  => Menu::withCount('hasilKonsultasi')
                                 ->where('waktu_makan', $kategori)
-                                ->orderBy('nama')->get(),
+                                ->orderBy('id')->get(),
         ]);
     }
     public function create(string $kategori)
@@ -42,7 +58,7 @@ class MenuController extends Controller
     public function store(Request $request, string $kategori)
     {
         $this->valid($kategori);
-        $data = $request->validate($this->rules());
+        $data = $request->validate($this->rules(), $this->messages());
         $data['waktu_makan'] = $kategori; $data['aktif'] = true;
         Menu::create($data);
         LogAktivitas::catat("Menambah menu: {$data['nama']}");
@@ -56,7 +72,7 @@ class MenuController extends Controller
     public function update(Request $request, string $kategori, Menu $menu)
     {
         $this->valid($kategori);
-        $data = $request->validate($this->rules());
+        $data = $request->validate($this->rules(), $this->messages());
         $data['waktu_makan'] = $kategori;
         $menu->update($data);
         LogAktivitas::catat("Mengubah menu: {$menu->nama}");
@@ -221,7 +237,7 @@ class MenuController extends Controller
             }
         }
 
-        $label = Menu::WAKTU[$kategori] ?? $kategori;
+        $label = Menu::waktuList()[$kategori] ?? $kategori;
         LogAktivitas::catat("Import menu {$label}: {$tambah} baru, {$perbarui} diperbarui");
 
         $pesan = "Import {$label} selesai — {$tambah} menu baru, {$perbarui} diperbarui";

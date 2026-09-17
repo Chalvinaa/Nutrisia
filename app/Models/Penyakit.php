@@ -30,7 +30,7 @@ class Penyakit extends Model
     public function kriteria(): BelongsToMany
     {
         return $this->belongsToMany(Kriteria::class, 'bobot_kriteria')
-                    ->withPivot('bobot', 'tipe')->withTimestamps();
+                    ->withPivot('bobot', 'tipe', 'kepentingan')->withTimestamps();
     }
 
     // Total bobot harus = 1.00

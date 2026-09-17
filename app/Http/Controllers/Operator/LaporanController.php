@@ -19,7 +19,7 @@ class LaporanController extends Controller
     {
         // Filter waktu makan khusus laporan Data Menu
         $waktu = $request->get('waktu');
-        if ($waktu !== null && ! array_key_exists($waktu, Menu::WAKTU)) {
+        if ($waktu !== null && ! array_key_exists($waktu, Menu::waktuList())) {
             $waktu = null;
         }
 

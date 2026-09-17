@@ -17,8 +17,19 @@ class User extends Authenticatable
         return ['password' => 'hashed', 'is_active' => 'boolean'];
     }
 
-    public function isOperator(): bool { return $this->role === 'operator'; }
-    public function isAhliGizi(): bool { return $this->role === 'ahli_gizi'; }
+    public function isOperator(): bool { return in_array($this->role, ['operator', 'keduanya'], true); }
+    public function isAhliGizi(): bool { return in_array($this->role, ['ahli_gizi', 'keduanya'], true); }
+    public function punyaDuaPeran(): bool { return $this->role === 'keduanya'; }
+
+    public function roleLabel(): string
+    {
+        return match ($this->role) {
+            'operator'  => 'Operator',
+            'ahli_gizi' => 'Ahli Gizi',
+            'keduanya'  => 'Operator + Ahli Gizi',
+            default     => $this->role,
+        };
+    }
 
     public function konsultasi(): HasMany { return $this->hasMany(Konsultasi::class); }
 

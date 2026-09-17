@@ -62,29 +62,29 @@ html { scroll-behavior: smooth; }
 
 /* ============================================================
    SPK Diet Diabetes — Tema "Nutrisia"
-   Krem hangat + teal gelap + aksen emas, tipografi Playfair Display
-   (serif elegan & formal) & Inter (sans bersih).
+   Krem hangat + teal gelap + aksen emas, tipografi Poppins (judul)
+   & Inter (teks isi).
    ============================================================ */
 
 @theme {
     /* Tipografi */
     --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-    --font-serif: "Playfair Display", ui-serif, Georgia, serif;
-    --font-display: "Playfair Display", ui-serif, Georgia, serif;
+    --font-serif: "Poppins", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Poppins", ui-sans-serif, system-ui, sans-serif;
     --font-mono: "Inter", ui-monospace, monospace;
 
     /* Brand — teal/slate (sidebar, elemen utama) */
-    --color-brand-50: #eef3f5;
-    --color-brand-100: #e3edf1;
-    --color-brand-200: #cfe0e8;
-    --color-brand-300: #a9c4d4;
-    --color-brand-400: #8fa4ad;
-    --color-brand-500: #5a7683;
-    --color-brand-600: #47606c;
-    --color-brand-700: #3a5661;
-    --color-brand-800: #33525e;
-    --color-brand-900: #2c4650;
-    --color-brand-950: #1f333b;
+    --color-brand-50: #f4f7fb;
+    --color-brand-100: #e7eef7;
+    --color-brand-200: #cedcef;
+    --color-brand-300: #aec5e2;
+    --color-brand-400: #8aa6d1;
+    --color-brand-500: #6d8bc0;
+    --color-brand-600: #5474ab;
+    --color-brand-700: #486498;
+    --color-brand-800: #425a87;
+    --color-brand-900: #3d5379;
+    --color-brand-950: #344764;
 
     /* Aksen — emas hangat (tombol utama, sorotan) */
     --color-accent-50: #faf5ea;
@@ -99,8 +99,8 @@ html { scroll-behavior: smooth; }
     --color-accent-900: #5a4423;
 
     /* Permukaan */
-    --color-canvas: #f7f3ec;   /* latar aplikasi krem hangat */
-    --color-ink: #2f3a3f;      /* teks utama abu gelap */
+    --color-canvas: #f2f5fb;   /* latar aplikasi putih kebiruan */
+    --color-ink: #111827;      /* teks utama hitam */
 }
 
 body {
@@ -109,7 +109,7 @@ body {
     -webkit-font-smoothing: antialiased;
 }
 
-/* Judul memakai serif elegan & formal (Playfair Display) */
+/* Judul memakai Poppins (sans-serif modern) */
 h1, h2, h3, .font-display {
     font-family: var(--font-serif);
     letter-spacing: 0.01em;
@@ -124,15 +124,15 @@ h1, h2, h3, .font-display {
 
 /* Scrollbar ramping */
 .scroll-slim::-webkit-scrollbar { width: 6px; height: 6px; }
-.scroll-slim::-webkit-scrollbar-thumb { background: #d8cdb8; border-radius: 9999px; }
+.scroll-slim::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
 .scroll-slim::-webkit-scrollbar-track { background: transparent; }
 
 /* Kartu — krem lembut, tepi beige */
 @utility card-clinical {
-    background-color: #fffdfa;
-    border: 1px solid #e4ddd0;
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
     border-radius: 1rem;
-    box-shadow: 0 1px 2px rgb(90 68 35 / 0.04), 0 10px 26px -16px rgb(90 68 35 / 0.22);
+    box-shadow: 0 1px 2px rgb(61 83 121 / 0.06), 0 12px 26px -18px rgb(61 83 121 / 0.22);
 }
 
 [x-cloak] { display: none !important; }
@@ -153,3 +153,12 @@ h1, h2, h3, .font-display {
 /* Orientasi kertas: potret (bawaan) */
 @page { size: A4 portrait; margin: 12mm; }
 
+
+/* ============ Sidebar lipat: persisten & tanpa "loncat" ============ */
+.app-aside { overflow: hidden; }
+@media (min-width: 1024px) {
+    .app-aside  { width: 16rem; transition: width .2s ease; }
+    .app-shell  { padding-left: 16rem; transition: padding-left .2s ease; }
+    html.nav-collapsed .app-aside { width: 5rem; }
+    html.nav-collapsed .app-shell { padding-left: 5rem; }
+}

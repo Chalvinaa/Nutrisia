@@ -24,7 +24,7 @@ class UserController extends Controller
             'nama' => ['required', 'string', 'max:255'],
             'username' => ['required', 'string', 'max:50', 'unique:users,username'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'role' => ['required', Rule::in(['operator', 'ahli_gizi', 'Operator', 'Ahli Gizi'])],
+            'role' => ['required', Rule::in(['operator', 'ahli_gizi', 'keduanya', 'Operator', 'Ahli Gizi', 'Keduanya', 'Operator + Ahli Gizi'])],
             'password' => ['required', 'min:6'],
         ]);
         $data = $this->normalize($data);
@@ -43,13 +43,13 @@ class UserController extends Controller
             'nama' => ['required', 'string', 'max:255'],
             'username' => ['required', 'string', 'max:50', Rule::unique('users', 'username')->ignore($user->id)],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
-            'role' => ['required', Rule::in(['operator', 'ahli_gizi', 'Operator', 'Ahli Gizi'])],
+            'role' => ['required', Rule::in(['operator', 'ahli_gizi', 'keduanya', 'Operator', 'Ahli Gizi', 'Keduanya', 'Operator + Ahli Gizi'])],
         ]);
         $baru = $this->normalize($data);
 
         // Operator aktif terakhir tidak boleh diubah perannya
         if ($user->isOperator() && $user->is_active
-            && $baru['role'] !== 'operator'
+            && ! in_array($baru['role'], ['operator', 'keduanya'], true)
             && $this->operatorAktifLain($user) === 0) {
             return back()->withErrors([
                 'role' => 'Tidak dapat mengubah peran. Harus ada minimal satu Operator yang aktif.',
@@ -63,7 +63,7 @@ class UserController extends Controller
     private function normalize(array $data): array
     {
         $data['name'] = $data['nama']; unset($data['nama']);
-        $map = ['Operator' => 'operator', 'Ahli Gizi' => 'ahli_gizi'];
+        $map = ['Operator' => 'operator', 'Ahli Gizi' => 'ahli_gizi', 'Keduanya' => 'keduanya', 'Operator + Ahli Gizi' => 'keduanya'];
         $data['role'] = $map[$data['role']] ?? $data['role'];
         return $data;
     }
@@ -71,7 +71,7 @@ class UserController extends Controller
     /** Jumlah operator yang masih aktif, selain user tertentu. */
     private function operatorAktifLain(User $user): int
     {
-        return User::where('role', 'operator')
+        return User::whereIn('role', ['operator', 'keduanya'])
             ->where('is_active', true)
             ->where('id', '!=', $user->id)
             ->count();

@@ -10,14 +10,14 @@
     <title>@yield('title', 'Dashboard') — Nutrisia SPK · Ahli Gizi</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>if(localStorage.getItem('nutrisia_sidebar')==='1'){document.documentElement.classList.add('nav-collapsed');}</script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('head')
 </head>
-<body class="h-full font-sans" x-data="{ sidebarOpen: false, collapsed: false }">
+<body class="h-full font-sans" x-data="{ sidebarOpen: false, collapsed: document.documentElement.classList.contains('nav-collapsed'), toggleCollapsed(){ this.collapsed = !this.collapsed; document.documentElement.classList.toggle('nav-collapsed', this.collapsed); localStorage.setItem('nutrisia_sidebar', this.collapsed ? '1' : '0'); } }">
     <div class="min-h-full">
-        <aside class="fixed inset-y-0 left-0 z-40 hidden lg:block transition-[width] duration-200"
-               :class="collapsed ? 'w-20' : 'w-64'">
+        <aside class="fixed inset-y-0 left-0 z-40 hidden lg:block app-aside">
             @include('partials.ahligizi.sidebar')
         </aside>
 
@@ -29,7 +29,7 @@
             </aside>
         </div>
 
-        <div class="transition-[padding] duration-200" :class="collapsed ? 'lg:pl-20' : 'lg:pl-64'">
+        <div class="app-shell">
             @include('partials.ahligizi.topbar', ['pageTitle' => $pageTitle ?? ($title ?? 'Dashboard')])
             <main class="p-4 sm:p-6 lg:p-8">
                 <div class="mx-auto max-w-7xl">

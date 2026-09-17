@@ -8,10 +8,10 @@ $bobot = $penyakit->kriteria->map(fn($k)=>['nama'=>$k->nama,'nilai'=>(float)$k->
 @section('content')
     <div class="w-full">
         <div class="mb-4 flex items-center justify-between gap-3">
-            <a href="{{ route('operator.penyakit.index') }}" class="inline-flex items-center gap-1.5 text-sm font-medium text-[#8b8578] hover:text-brand-700">
+            <a href="{{ route('operator.penyakit.index') }}" class="inline-flex items-center gap-1.5 text-sm font-medium text-[#64748b] hover:text-brand-700">
                 <x-icon name="arrow-left" class="w-4 h-4"/> Kembali ke penyakit penyerta
             </a>
-            <x-button href="{{ route('operator.penyakit.edit', 1) }}" variant="secondary" icon="edit">Edit</x-button>
+            <x-button href="{{ route('operator.penyakit.edit', $penyakit->id) }}" variant="secondary" icon="edit">Edit</x-button>
         </div>
 
         {{-- Judul --}}
@@ -25,16 +25,16 @@ $bobot = $penyakit->kriteria->map(fn($k)=>['nama'=>$k->nama,'nilai'=>(float)$k->
 
         <div class="grid gap-4 lg:grid-cols-3">
             {{-- Aturan diet --}}
-            <div class="lg:col-span-2 rounded-lg bg-[#f3ece0] border border-[#e4ddd0] p-6">
+            <div class="lg:col-span-2 rounded-lg bg-[#eef2f7] border border-[#e2e8f0] p-6">
                 <h3 class="font-display text-lg font-semibold text-ink">Aturan Diet</h3>
-                <p class="mt-2 text-sm text-[#6b6152] leading-relaxed">{{ $p['desc'] }}</p>
-                <p class="mt-4 text-xs text-[#8b8578]">Teks ini ditampilkan sebagai anjuran diet pada hasil rekomendasi konsultasi pasien dengan penyakit ini.</p>
+                <p class="mt-2 text-sm text-[#64748b] leading-relaxed">{{ $p['desc'] }}</p>
+                <p class="mt-4 text-xs text-[#64748b]">Teks ini ditampilkan sebagai anjuran diet pada hasil rekomendasi konsultasi pasien dengan penyakit ini.</p>
             </div>
 
             {{-- Bobot kriteria --}}
-            <div class="rounded-lg bg-[#fffdfa] border border-[#ece5d6] p-6">
+            <div class="rounded-lg bg-[#ffffff] border border-[#e2e8f0] shadow-sm p-6">
                 <h3 class="font-display text-lg font-semibold text-ink">Bobot Kriteria MOORA</h3>
-                <p class="text-xs text-[#8b8578] mb-4">Bobot dan jenis (cost/benefit) khusus penyakit ini, dipakai saat memeringkat menu.</p>
+                <p class="text-xs text-[#64748b] mb-4">Bobot dan jenis (cost/benefit) khusus penyakit ini, dipakai saat memeringkat menu.</p>
                 <div class="space-y-3">
                     @foreach($bobot as $b)
                         <div>
@@ -45,7 +45,7 @@ $bobot = $penyakit->kriteria->map(fn($k)=>['nama'=>$k->nama,'nilai'=>(float)$k->
                                 </span>
                                 <span class="tabular font-semibold text-brand-700">{{ number_format($b['nilai'],2) }}</span>
                             </div>
-                            <div class="h-[7px] rounded-full bg-[#f0ece0] overflow-hidden"><div class="h-full rounded-full {{ $b['jenis']==='benefit' ? 'bg-[#6fa87f]' : 'bg-[#c8a165]' }}" style="width: {{ round($b['nilai']*100) }}%"></div></div>
+                            <div class="h-[7px] rounded-full bg-[#eef2f7] overflow-hidden"><div class="h-full rounded-full {{ $b['jenis']==='benefit' ? 'bg-[#6fa87f]' : 'bg-[#c8a165]' }}" style="width: {{ round($b['nilai']*100) }}%"></div></div>
                         </div>
                     @endforeach
                 </div>

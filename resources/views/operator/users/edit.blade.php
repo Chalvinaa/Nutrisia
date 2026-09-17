@@ -1,7 +1,7 @@
 @extends('layouts.operator')
 @section('title', 'Edit User')
 
-@php $u = ['nama'=>$user->name,'username'=>$user->username,'email'=>$user->email,'role'=>$user->isOperator()?'Operator':'Ahli Gizi','aktif'=>$user->is_active]; @endphp
+@php $u = ['nama'=>$user->name,'username'=>$user->username,'email'=>$user->email,'role'=>$user->roleLabel(),'aktif'=>$user->is_active]; @endphp
 
 @section('content')
     <div class="mb-4">
@@ -18,7 +18,7 @@
             <div class="grid gap-5 sm:grid-cols-2">
                 <x-input label="Username" name="username" :value="$u['username']" required />
                 <x-input label="Email (untuk login)" name="email" type="email" :value="$u['email']" required />
-                <x-select label="Peran" name="role" :options="['Ahli Gizi'=>'Ahli Gizi','Operator'=>'Operator']" :selected="$u['role']" required />
+                <x-select label="Peran" name="role" :options="['Ahli Gizi'=>'Ahli Gizi','Operator'=>'Operator','Operator + Ahli Gizi'=>'Keduanya (Operator + Ahli Gizi)']" :selected="$u['role']" required />
             </div>
             <div class="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/60 px-4 py-3">
                 <div>

@@ -31,7 +31,7 @@
             <label for="email" class="block text-sm text-ink/70 mb-1.5">Email</label>
             <input type="email" id="email" name="email" value="{{ old('email') }}"
                    placeholder="mis. nama@nutrisia.id" required autofocus autocomplete="email"
-                   class="w-full rounded-md border bg-[#fbf9f5] px-3.5 py-3 text-sm text-ink placeholder:text-ink/40 focus:ring-2 focus:ring-accent-500/20 focus:outline-none {{ $errors->any() ? 'border-rose-300 focus:border-rose-400' : 'border-accent-200 focus:border-accent-500' }}" />
+                   class="w-full rounded-md border bg-[#f8fafc] px-3.5 py-3 text-sm text-ink placeholder:text-ink/40 focus:ring-2 focus:ring-accent-500/20 focus:outline-none {{ $errors->any() ? 'border-rose-300 focus:border-rose-400' : 'border-accent-200 focus:border-accent-500' }}" />
         </div>
 
         <div>
@@ -39,7 +39,7 @@
             <div x-data="{ show:false }" class="relative">
                 <input :type="show ? 'text' : 'password'" id="password" name="password" required
                        placeholder="••••••••" autocomplete="current-password"
-                       class="w-full rounded-md border bg-[#fbf9f5] px-3.5 py-3 pr-11 text-sm text-ink placeholder:text-ink/40 focus:ring-2 focus:ring-accent-500/20 focus:outline-none {{ $errors->any() ? 'border-rose-300 focus:border-rose-400' : 'border-accent-200 focus:border-accent-500' }}" />
+                       class="w-full rounded-md border bg-[#f8fafc] px-3.5 py-3 pr-11 text-sm text-ink placeholder:text-ink/40 focus:ring-2 focus:ring-accent-500/20 focus:outline-none {{ $errors->any() ? 'border-rose-300 focus:border-rose-400' : 'border-accent-200 focus:border-accent-500' }}" />
                 <button type="button" x-on:click="show=!show"
                         class="absolute right-3 top-1/2 -translate-y-1/2 text-ink/40 hover:text-ink/70">
                     <x-icon name="eye" class="w-5 h-5" />
@@ -47,11 +47,14 @@
             </div>
         </div>
 
-        <label class="flex items-center gap-2 text-[13px] text-ink/60 select-none">
-            <input type="checkbox" name="remember" value="1" @checked(old('remember'))
-                   class="rounded border-accent-300 text-accent-500 focus:ring-accent-400" />
-            Ingat saya di perangkat ini
-        </label>
+        <div class="flex items-center justify-between gap-3">
+            <label class="flex items-center gap-2 text-[13px] text-ink/60 select-none">
+                <input type="checkbox" name="remember" value="1" @checked(old('remember'))
+                       class="rounded border-brand-300 text-brand-600 focus:ring-brand-400" />
+                Ingat saya
+            </label>
+            <a href="{{ route('operator.password.forgot') }}" class="text-[13px] font-medium text-brand-700 hover:text-brand-800">Lupa kata sandi?</a>
+        </div>
 
         <div class="pt-2">
             <x-button type="submit" class="w-full">Masuk</x-button>

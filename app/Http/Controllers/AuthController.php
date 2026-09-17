@@ -23,7 +23,16 @@ class AuthController extends Controller
         if (Auth::check()) {
             return redirect(self::beranda(Auth::user()));
         }
-        return view('auth.login');
+        return view('auth.login', ['operatorLogin' => false]);
+    }
+
+    /** Halaman login khusus Operator (menampilkan tautan lupa kata sandi). */
+    public function showOperatorLogin()
+    {
+        if (Auth::check()) {
+            return redirect(self::beranda(Auth::user()));
+        }
+        return view('auth.login', ['operatorLogin' => true]);
     }
 
     public function login(Request $request)

@@ -9,8 +9,8 @@ class Menu extends Model
 {
     protected $table = 'menu';
     protected $fillable = [
-        'nama', 'waktu_makan', 'kalori', 'karbohidrat', 'protein',
-        'lemak', 'natrium', 'gula', 'serat', 'saran', 'aktif',
+        'nama', 'kode', 'waktu_makan', 'kalori', 'karbohidrat', 'protein',
+        'lemak', 'natrium', 'gula', 'serat', 'aktif',
     ];
     protected $casts = ['aktif' => 'boolean'];
 
@@ -21,6 +21,48 @@ class Menu extends Model
         'selingan-sore'  => 'Selingan Sore',
         'malam'          => 'Makan Malam',
     ];
+
+    /** Prefiks kode menu per waktu makan (mis. MP1 = Makan Pagi ke-1). */
+    public const KODE_PREFIX = [
+        'pagi'           => 'MP',
+        'selingan-siang' => 'SS',
+        'siang'          => 'MS',
+        'selingan-sore'  => 'SR',
+        'malam'          => 'MM',
+    ];
+
+    /** Daftar waktu makan aktif (dinamis dari tabel pembagian_makan; fallback ke WAKTU). */
+    public static function waktuList(): array
+    {
+        $dari = \App\Models\PembagianMakan::waktuList();
+        return ! empty($dari) ? $dari : self::WAKTU;
+    }
+
+    public static function waktuLabel(string $waktu): string
+    {
+        return self::waktuList()[$waktu] ?? (self::WAKTU[$waktu] ?? $waktu);
+    }
+
+    /** Kode berikutnya untuk suatu waktu makan (prefiks + nomor urut). */
+    public static function nextKode(string $waktu): string
+    {
+        $prefix = \App\Models\PembagianMakan::prefixFor($waktu) ?: (self::KODE_PREFIX[$waktu] ?? 'MX');
+        $max = 0;
+        foreach (self::where('waktu_makan', $waktu)->pluck('kode') as $k) {
+            if (preg_match('/^'.preg_quote($prefix, '/').'(\d+)$/', (string) $k, $m)) $max = max($max, (int) $m[1]);
+        }
+        return $prefix . ($max + 1);
+    }
+
+    /** Isi kode otomatis saat menu baru dibuat (jika belum diisi). */
+    protected static function booted(): void
+    {
+        static::creating(function (self $menu) {
+            if (empty($menu->kode) && ! empty($menu->waktu_makan)) {
+                try { $menu->kode = self::nextKode($menu->waktu_makan); } catch (\Throwable $e) {}
+            }
+        });
+    }
 
     public function scopeWaktu(Builder $q, ?string $waktu): Builder
     {

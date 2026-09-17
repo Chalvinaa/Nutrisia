@@ -1,11 +1,11 @@
 @props(['variant' => 'primary', 'type' => 'button', 'href' => null, 'icon' => null])
 
 @php
-$base = 'inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium tracking-wide transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed';
+$base = 'inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium tracking-wide transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed';
 $styles = [
-    'primary'  => 'bg-accent-500 text-brand-950 shadow-sm hover:bg-accent-600',
-    'secondary'=> 'bg-transparent text-accent-700 border border-accent-500 hover:bg-accent-50',
-    'ghost'    => 'text-brand-600 hover:bg-accent-50',
+    'primary'  => 'bg-brand-600 text-white shadow-sm hover:bg-brand-700',
+    'secondary'=> 'bg-white text-brand-700 border border-brand-300 shadow-sm hover:bg-brand-50',
+    'ghost'    => 'text-brand-600 hover:bg-brand-50',
     'danger'   => 'bg-white text-rose-700 border border-rose-200 hover:bg-rose-50',
     'accent'   => 'bg-accent-500 text-brand-950 shadow-sm hover:bg-accent-600',
     'dark'     => 'bg-brand-800 text-white hover:bg-brand-900',

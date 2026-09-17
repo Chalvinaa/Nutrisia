@@ -14,7 +14,6 @@ $pasien = $pasienDb->map(fn($p)=>[
     {{-- Header langkah + tambah pasien --}}
     <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-            <p class="font-display italic text-[15px] text-accent-600">Langkah 1 dari 2</p>
             <h2 class="font-display text-2xl font-semibold text-ink">Pilih Pasien untuk Konsultasi</h2>
         </div>
         <x-button :href="route('ahligizi.pasien.create', ['from' => 'konsultasi'])" icon="plus">Tambah Pasien Baru</x-button>
@@ -39,13 +38,13 @@ $pasien = $pasienDb->map(fn($p)=>[
 
         {{-- Toolbar --}}
         <div class="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <div class="flex items-center gap-2 rounded-md border border-[#e4ddd0] bg-[#fffdfa] px-3 py-2.5 text-sm sm:w-80">
-                <x-icon name="search" class="w-4 h-4 text-[#8b8578]" />
+            <div class="flex items-center gap-2 rounded-md border border-[#e2e8f0] bg-[#ffffff] px-3 py-2.5 text-sm sm:w-80">
+                <x-icon name="search" class="w-4 h-4 text-[#64748b]" />
                 <input type="text" x-model="search" placeholder="Cari nama pasien..."
-                       class="w-full bg-transparent text-ink placeholder:text-[#8b8578]/70 focus:outline-none" />
+                       class="w-full bg-transparent text-ink placeholder:text-[#64748b]/70 focus:outline-none" />
             </div>
             <select x-model="disease"
-                    class="rounded-md border border-[#e4ddd0] bg-[#fffdfa] px-3 py-2.5 text-sm text-[#6b7680] focus:outline-none focus:border-accent-500 sm:w-60">
+                    class="rounded-md border border-[#e2e8f0] bg-[#ffffff] px-3 py-2.5 text-sm text-[#64748b] focus:outline-none focus:border-accent-500 sm:w-60">
                 <option value="">Filter penyakit penyerta</option>
                 @foreach($penyakitOptions as $p)
                     <option value="{{ $p }}">{{ $p }}</option>
@@ -54,11 +53,11 @@ $pasien = $pasienDb->map(fn($p)=>[
         </div>
 
         {{-- Tabel pasien --}}
-        <div class="rounded-lg bg-[#fffdfa] border border-[#ece5d6] overflow-hidden">
+        <div class="rounded-lg bg-[#ffffff] border border-[#e2e8f0] shadow-sm overflow-hidden">
             <div class="max-h-[420px] overflow-auto scroll-slim">
                 <table class="w-full text-sm min-w-[600px]">
                     <thead>
-                        <tr class="text-left text-[11.5px] uppercase tracking-wide text-[#8b8578] bg-[#f8f4ec] sticky top-0">
+                        <tr class="text-left text-[11.5px] uppercase tracking-wide text-[#64748b] bg-[#eef2f7] sticky top-0">
                             <th class="px-5 py-3 font-medium">Nama</th>
                             <th class="px-5 py-3 font-medium">JK / Umur</th>
                             <th class="px-5 py-3 font-medium">BB / TB</th>
@@ -68,11 +67,11 @@ $pasien = $pasienDb->map(fn($p)=>[
                     </thead>
                     <tbody>
                         <template x-for="p in paged" :key="p.id">
-                            <tr class="border-t border-[#f3ede0] hover:bg-[#faf5ea] transition">
-                                <td class="px-5 py-3 font-medium text-ink" x-text="p.nama"></td>
-                                <td class="px-5 py-3 text-[#8b8578]"><span x-text="p.jk"></span>, <span x-text="p.umur"></span> th</td>
-                                <td class="px-5 py-3 text-[#8b8578]"><span x-text="p.bb"></span>kg / <span x-text="p.tb"></span>cm</td>
-                                <td class="px-5 py-3 text-[#8b8578]" x-text="p.penyakit.join(', ')"></td>
+                            <tr class="border-t border-[#eef2f7] hover:bg-[#faf5ea] transition">
+                                <td class="px-5 py-3 font-medium"><a :href="'/ahli-gizi/pasien/' + p.id + '/dashboard'" class="text-ink hover:text-brand-700 hover:underline decoration-dotted underline-offset-2" x-text="p.nama"></a></td>
+                                <td class="px-5 py-3 text-[#64748b]"><span x-text="p.jk"></span>, <span x-text="p.umur"></span> th</td>
+                                <td class="px-5 py-3 text-[#64748b]"><span x-text="p.bb"></span>kg / <span x-text="p.tb"></span>cm</td>
+                                <td class="px-5 py-3 text-[#64748b]" x-text="p.penyakit.join(', ')"></td>
                                 <td class="px-5 py-3 text-right">
                                     <a :href="'/ahli-gizi/konsultasi/create?pasien_id=' + p.id"
                                        class="inline-flex items-center gap-1.5 rounded-full bg-accent-500 text-brand-950 px-4 py-2 text-xs font-semibold hover:bg-accent-600 transition">
@@ -83,7 +82,7 @@ $pasien = $pasienDb->map(fn($p)=>[
                         </template>
 
                         <tr x-show="result.length === 0">
-                            <td colspan="5" class="px-5 py-10 text-center text-[#8b8578]">
+                            <td colspan="5" class="px-5 py-10 text-center text-[#64748b]">
                                 Tidak ada pasien yang cocok. Coba kata kunci/filter lain atau tambahkan pasien baru.
                             </td>
                         </tr>
@@ -92,7 +91,7 @@ $pasien = $pasienDb->map(fn($p)=>[
             </div>
         </div>
 
-        <div class="mt-2 rounded-xl border border-[#ece5d6] bg-[#fffdfa]">
+        <div class="mt-2 rounded-xl border border-[#e2e8f0] shadow-sm bg-[#ffffff]">
             @include('partials.pagination', ['label' => 'pasien terdaftar'])
         </div>
     </div>

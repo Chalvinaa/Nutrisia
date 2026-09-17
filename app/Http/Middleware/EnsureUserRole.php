@@ -30,8 +30,11 @@ class EnsureUserRole
                 ->withErrors(['email' => 'Akun Anda dinonaktifkan. Hubungi Operator.']);
         }
 
-        // Salah area → arahkan ke beranda sesuai perannya sendiri
-        if ($user->role !== $role) {
+        // Salah area → arahkan ke beranda sesuai perannya sendiri.
+        // Akun peran ganda ('keduanya') dapat mengakses kedua area.
+        $boleh = ($role === 'operator'  && $user->isOperator())
+              || ($role === 'ahli_gizi' && $user->isAhliGizi());
+        if (! $boleh) {
             return redirect(AuthController::beranda($user));
         }
 

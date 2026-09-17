@@ -4,7 +4,7 @@
 @php
 $users = $usersDb->map(fn($u)=>[
     'id'=>$u->id,'nama'=>$u->name,'username'=>$u->username,'email'=>$u->email,
-    'role'=>$u->isOperator()?'Operator':'Ahli Gizi','aktif'=>$u->is_active,
+    'role'=>$u->roleLabel(),'aktif'=>$u->is_active,
 ])->all();
 @endphp
 
@@ -32,19 +32,20 @@ $users = $usersDb->map(fn($u)=>[
                     (this.status==='' || (this.status==='aktif') === u.aktif)
                 );
             }
-        }" class="rounded-lg bg-[#fffdfa] border border-[#ece5d6] overflow-hidden">
+        }" class="rounded-lg bg-[#ffffff] border border-[#e2e8f0] shadow-sm overflow-hidden">
 
-        <div class="flex flex-col gap-3 p-4 lg:flex-row lg:items-center border-b border-[#f3ede0]">
-            <div class="flex items-center gap-2 rounded-md border border-[#e4ddd0] bg-[#fbf9f5] px-3 py-2.5 text-sm lg:w-72">
-                <x-icon name="search" class="w-4 h-4 text-[#8b8578]" />
-                <input type="text" x-model="search" placeholder="Cari nama / email..." class="w-full bg-transparent text-ink placeholder:text-[#8b8578]/70 focus:outline-none" />
+        <div class="flex flex-col gap-3 p-4 lg:flex-row lg:items-center border-b border-[#eef2f7]">
+            <div class="flex items-center gap-2 rounded-md border border-[#e2e8f0] bg-[#f8fafc] px-3 py-2.5 text-sm lg:w-72">
+                <x-icon name="search" class="w-4 h-4 text-[#64748b]" />
+                <input type="text" x-model="search" placeholder="Cari nama / email..." class="w-full bg-transparent text-ink placeholder:text-[#64748b]/70 focus:outline-none" />
             </div>
-            <select x-model="role" class="rounded-md border border-[#e4ddd0] bg-[#fbf9f5] px-3 py-2.5 text-sm text-[#6b7680] focus:outline-none focus:border-accent-500 lg:w-44">
+            <select x-model="role" class="rounded-md border border-[#e2e8f0] bg-[#f8fafc] px-3 py-2.5 text-sm text-[#64748b] focus:outline-none focus:border-accent-500 lg:w-44">
                 <option value="">Semua peran</option>
                 <option value="Operator">Operator</option>
                 <option value="Ahli Gizi">Ahli Gizi</option>
+                <option value="Operator + Ahli Gizi">Operator + Ahli Gizi</option>
             </select>
-            <select x-model="status" class="rounded-md border border-[#e4ddd0] bg-[#fbf9f5] px-3 py-2.5 text-sm text-[#6b7680] focus:outline-none focus:border-accent-500 lg:w-40 lg:ml-auto">
+            <select x-model="status" class="rounded-md border border-[#e2e8f0] bg-[#f8fafc] px-3 py-2.5 text-sm text-[#64748b] focus:outline-none focus:border-accent-500 lg:w-40 lg:ml-auto">
                 <option value="">Semua status</option>
                 <option value="aktif">Aktif</option>
                 <option value="nonaktif">Nonaktif</option>
@@ -54,7 +55,7 @@ $users = $usersDb->map(fn($u)=>[
         <div class="overflow-x-auto scroll-slim">
             <table class="w-full text-sm min-w-[640px]">
                 <thead>
-                    <tr class="text-center text-[11.5px] uppercase tracking-wide text-[#8b8578] bg-[#f8f4ec]">
+                    <tr class="text-center text-[11.5px] uppercase tracking-wide text-[#64748b] bg-[#eef2f7]">
                         <th class="px-5 py-3 font-medium text-left">Nama</th>
                         <th class="px-5 py-3 font-medium">Username</th>
                         <th class="px-5 py-3 font-medium">Peran</th>
@@ -64,10 +65,10 @@ $users = $usersDb->map(fn($u)=>[
                 </thead>
                 <tbody>
                     <template x-for="u in paged" :key="u.id">
-                        <tr class="border-t border-[#f3ede0] hover:bg-[#faf5ea] transition text-center">
+                        <tr class="border-t border-[#eef2f7] hover:bg-[#faf5ea] transition text-center">
                             <td class="px-5 py-3.5 font-medium text-ink text-left" x-text="u.nama"></td>
-                            <td class="px-5 py-3.5 text-[#8b8578]" x-text="u.email"></td>
-                            <td class="px-5 py-3.5 text-[#8b8578]" x-text="u.role"></td>
+                            <td class="px-5 py-3.5 text-[#64748b]" x-text="u.email"></td>
+                            <td class="px-5 py-3.5 text-[#64748b]" x-text="u.role"></td>
                             <td class="px-5 py-3.5">
                                 <span class="inline-block rounded-full px-3 py-1 text-xs font-medium"
                                       :class="u.aktif ? 'bg-[#dcebe0] text-[#3f7a52]' : 'bg-[#f0dede] text-[#9a5b5b]'"
@@ -84,7 +85,7 @@ $users = $usersDb->map(fn($u)=>[
                             </td>
                         </tr>
                     </template>
-                    <tr x-show="result.length === 0"><td colspan="5" class="px-5 py-10 text-center text-[#8b8578]">Tidak ada user yang cocok.</td></tr>
+                    <tr x-show="result.length === 0"><td colspan="5" class="px-5 py-10 text-center text-[#64748b]">Tidak ada user yang cocok.</td></tr>
                 </tbody>
             </table>
         </div>

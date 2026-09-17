@@ -88,7 +88,7 @@ class MooraService
         }
 
         $rekomendasi = [];
-        foreach (array_keys(Menu::WAKTU) as $waktu) {
+        foreach (array_keys(Menu::waktuList()) as $waktu) {
             $menus = Menu::aktif()->waktu($waktu)->get();
             $hasil = $this->hitung($menus, $kriteria, $bobot, $tipe);
             $rekomendasi[$waktu] = array_slice($hasil, 0, $topN);
@@ -96,4 +96,121 @@ class MooraService
 
         return $rekomendasi;
     }
+
+    /**
+     * Susun rekomendasi per-waktu-makan menjadi paket menu lengkap sehari.
+     * Paket ke-k = menu peringkat ke-k dari tiap waktu makan.
+     * Bila menu suatu waktu makan kurang dari $jumlah, dipakai peringkat terakhir yang ada.
+     *
+     * @param  array<string,array>  $rekomendasi  [waktu => [ {menu,yi,ranking}, ... ]]
+     * @return array<int,array{no:int,items:array,total:array}>
+     */
+    public static function paketkan(array $rekomendasi, int $jumlah = 7): array
+    {
+        $waktuList = \App\Models\Menu::waktuList(); // [kode => label]
+        $keys = ['kalori', 'karbohidrat', 'protein', 'lemak', 'natrium', 'serat'];
+        $paket = [];
+
+        for ($k = 0; $k < $jumlah; $k++) {
+            $items = [];
+            $total = array_fill_keys($keys, 0.0);
+
+            foreach ($waktuList as $wk => $label) {
+                $list = $rekomendasi[$wk] ?? [];
+                if (empty($list)) {
+                    continue; // waktu makan tanpa menu, dilewati
+                }
+                $idx = min($k, count($list) - 1); // peringkat terakhir bila kurang dari $jumlah
+                $row = $list[$idx];
+                $m   = $row['menu'];
+                $items[$wk] = [
+                    'label'   => $label,
+                    'menu'    => $m,
+                    'yi'      => $row['yi'],
+                    'ranking' => $row['ranking'],
+                ];
+                foreach ($keys as $key) {
+                    $total[$key] += (float) ($m->$key ?? 0);
+                }
+            }
+
+            if (! empty($items)) {
+                $paket[$k + 1] = ['no' => $k + 1, 'items' => $items, 'total' => $total];
+            }
+        }
+
+        return $paket;
+    }
+
+
+    /** Detail perhitungan MOORA satu kelompok menu (untuk ditampilkan / edukatif). */
+    public function hitungDetail(Collection $menus, Collection $kriteria, array $bobot, array $tipe = []): array
+    {
+        if ($menus->isEmpty()) {
+            return ['kriteria' => [], 'baris' => []];
+        }
+
+        $pembagi = [];
+        foreach ($kriteria as $k) {
+            $s = 0.0;
+            foreach ($menus as $m) { $s += pow((float) $m->nilai($k->kode), 2); }
+            $pembagi[$k->kode] = $s > 0 ? sqrt($s) : 1.0;
+        }
+
+        $kolKriteria = [];
+        foreach ($kriteria as $k) {
+            $kolKriteria[] = [
+                'kode'  => $k->kode,
+                'nama'  => $k->nama,
+                'bobot' => round((float) ($bobot[$k->kode] ?? 0), 4),
+                'jenis' => $tipe[$k->kode] ?? $k->tipe,
+            ];
+        }
+
+        $baris = [];
+        foreach ($menus as $m) {
+            $sel = [];
+            $yi  = 0.0;
+            foreach ($kriteria as $k) {
+                $nilai    = (float) $m->nilai($k->kode);
+                $norm     = $nilai / $pembagi[$k->kode];
+                $terbobot = $norm * (float) ($bobot[$k->kode] ?? 0);
+                $jenis    = $tipe[$k->kode] ?? $k->tipe;
+                $yi      += ($jenis === 'benefit') ? $terbobot : -$terbobot;
+                $sel[$k->kode] = [
+                    'nilai'    => $nilai,
+                    'norm'     => round($norm, 4),
+                    'terbobot' => round($terbobot, 4),
+                ];
+            }
+            $baris[] = ['menu' => $m, 'sel' => $sel, 'yi' => round($yi, 4)];
+        }
+
+        usort($baris, fn ($a, $b) => $b['yi'] <=> $a['yi']);
+        foreach ($baris as $i => &$r) { $r['ranking'] = $i + 1; }
+
+        return ['kriteria' => $kolKriteria, 'baris' => $baris];
+    }
+
+    /** Detail perhitungan MOORA untuk tiap waktu makan pada suatu penyakit. */
+    public function detailPerWaktu(Penyakit $penyakit): array
+    {
+        $kriteria = Kriteria::orderBy('id')->get();
+        $bobot = [];
+        $tipe  = [];
+        foreach ($penyakit->kriteria as $k) {
+            $bobot[$k->kode] = (float) $k->pivot->bobot;
+            $tipe[$k->kode]  = $k->pivot->tipe ?? $k->tipe;
+        }
+
+        $detail = [];
+        foreach (Menu::waktuList() as $waktu => $label) {
+            $menus = Menu::aktif()->waktu($waktu)->get();
+            if ($menus->isEmpty()) { continue; }
+            $detail[$waktu] = ['label' => $label] + $this->hitungDetail($menus, $kriteria, $bobot, $tipe);
+        }
+
+        return $detail;
+    }
+
 }

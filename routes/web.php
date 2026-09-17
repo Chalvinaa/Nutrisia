@@ -7,8 +7,16 @@ use App\Http\Controllers\AhliGizi;
 
 /* Auth */
 Route::get('/', [AuthController::class, 'showLogin'])->name('login');
+Route::get('/operator/login', [AuthController::class, 'showOperatorLogin'])->name('operator.login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.attempt');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+/* Reset kata sandi — KHUSUS Operator */
+use App\Http\Controllers\PasswordResetController;
+Route::get('/operator/lupa-password',  [PasswordResetController::class, 'showForgot'])->name('operator.password.forgot');
+Route::post('/operator/lupa-password', [PasswordResetController::class, 'sendLink'])->name('operator.password.email');
+Route::get('/operator/reset-password/{token}', [PasswordResetController::class, 'showReset'])->name('operator.password.reset');
+Route::post('/operator/reset-password', [PasswordResetController::class, 'reset'])->name('operator.password.update');
 
 /* Alias "kategori" -> menu index (dipakai di sidebar operator) */
 Route::get('/kategori/{kategori?}', fn ($kategori = 'pagi') => redirect()->route('operator.menu.index', $kategori))
@@ -22,6 +30,7 @@ Route::middleware(['auth', 'role:ahli_gizi'])->prefix('ahli-gizi')->name('ahligi
     Route::get('/pasien/create',        [AhliGizi\PasienController::class, 'create'])->name('pasien.create');
     Route::post('/pasien',              [AhliGizi\PasienController::class, 'store'])->name('pasien.store');
     Route::get('/pasien/{pasien}',      [AhliGizi\PasienController::class, 'show'])->name('pasien.show');
+    Route::get('/pasien/{pasien}/dashboard', [AhliGizi\PasienController::class, 'dashboard'])->name('pasien.dashboard');
     Route::get('/pasien/{pasien}/edit', [AhliGizi\PasienController::class, 'edit'])->name('pasien.edit');
     Route::put('/pasien/{pasien}',      [AhliGizi\PasienController::class, 'update'])->name('pasien.update');
 
@@ -29,10 +38,14 @@ Route::middleware(['auth', 'role:ahli_gizi'])->prefix('ahli-gizi')->name('ahligi
     Route::get('/konsultasi/create', [AhliGizi\KonsultasiController::class, 'create'])->name('konsultasi.create');
     Route::post('/konsultasi/proses', [AhliGizi\KonsultasiController::class, 'proses'])->name('konsultasi.proses');
     Route::get('/konsultasi/hasil',   [AhliGizi\KonsultasiController::class, 'hasil'])->name('konsultasi.hasil');
+    Route::get('/konsultasi/detail-perhitungan', [AhliGizi\KonsultasiController::class, 'detailPerhitungan'])->name('konsultasi.detail');
+    Route::get('/konsultasi/sesuaikan',[AhliGizi\KonsultasiController::class, 'sesuaikan'])->name('konsultasi.sesuaikan');
     Route::post('/konsultasi',       [AhliGizi\KonsultasiController::class, 'store'])->name('konsultasi.store');
     Route::get('/konsultasi/print',  [AhliGizi\KonsultasiController::class, 'print'])->name('konsultasi.print');
 
-    Route::get('/riwayat',              [AhliGizi\RiwayatController::class, 'index'])->name('riwayat.index');
+    // Daftar menu (hanya-baca untuk Ahli Gizi)
+    Route::get('/menu/{kategori?}',     [AhliGizi\MenuController::class, 'index'])->name('menu.index');
+
     Route::get('/riwayat/{konsultasi}', [AhliGizi\RiwayatController::class, 'show'])->name('riwayat.show');
 
     Route::get('/profil',            [AhliGizi\ProfilController::class, 'edit'])->name('profil.edit');
@@ -62,6 +75,11 @@ Route::middleware(['auth', 'role:operator'])->prefix('operator')->name('operator
     Route::put('/menu/{kategori}/{menu}',       [Operator\MenuController::class, 'update'])->name('menu.update');
     Route::post('/menu/{kategori}/{menu}/toggle', [Operator\MenuController::class, 'toggle'])->name('menu.toggle');
     Route::delete('/menu/{kategori}/{menu}',      [Operator\MenuController::class, 'destroy'])->name('menu.destroy');
+
+    // Pembagian persentase waktu makan (dapat diubah Operator)
+    Route::get('/pembagian-makan',       [Operator\PembagianMakanController::class, 'index'])->name('pembagian-makan.index');
+    Route::get('/pembagian-makan/edit',  [Operator\PembagianMakanController::class, 'edit'])->name('pembagian-makan.edit');
+    Route::put('/pembagian-makan',       [Operator\PembagianMakanController::class, 'update'])->name('pembagian-makan.update');
 
     // Penyakit
     Route::get('/penyakit',                 [Operator\PenyakitController::class, 'index'])->name('penyakit.index');

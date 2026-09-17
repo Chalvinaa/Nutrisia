@@ -8,7 +8,7 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        $distMenu = collect(Menu::WAKTU)->map(fn ($lbl, $key) => [
+        $distMenu = collect(Menu::waktuList())->map(fn ($lbl, $key) => [
             'label' => $lbl, 'key' => $key, 'count' => Menu::where('waktu_makan', $key)->count(),
         ])->values();
 

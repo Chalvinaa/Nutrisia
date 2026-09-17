@@ -26,11 +26,11 @@ if ($jenis === 'pasien') {
             ];
         })->values()->all()];
 } elseif ($jenis === 'menu') {
-    $labelWaktu = $waktu ? (\App\Models\Menu::WAKTU[$waktu] ?? $waktu) : null;
+    $labelWaktu = $waktu ? (\App\Models\Menu::waktuList()[$waktu] ?? $waktu) : null;
     $r = ['judul'=>'Data Menu'.($labelWaktu ? ' — '.$labelWaktu : ''),'dateCol'=>-1,
         'cols'=>['Nama Menu','Kategori','Kal','Karbo','Protein','Lemak','Natrium','Gula','Serat','Status'],
         'rows'=>$dataDb->map(fn($m)=>[
-            $m->nama, \App\Models\Menu::WAKTU[$m->waktu_makan] ?? $m->waktu_makan,
+            $m->nama, \App\Models\Menu::waktuList()[$m->waktu_makan] ?? $m->waktu_makan,
             (string)(int)$m->kalori, (int)$m->karbohidrat.' g', (int)$m->protein.' g', (int)$m->lemak.' g',
             (int)$m->natrium.' mg', (int)$m->gula.' g', (int)$m->serat.' g', $m->aktif ? 'Aktif' : 'Nonaktif',
         ])->values()->all()];
@@ -52,6 +52,20 @@ if ($jenis === 'pasien') {
 @endpush
 
 @section('content')
+
+@push('head')
+<style>
+  @media print {
+    .print-area, .print-area * { color:#000 !important; }
+    .print-area [class*="bg-"]:not(img) { background:#ffffff !important; }
+    .print-area table { border-collapse:collapse !important; width:100%; }
+    .print-area th, .print-area td { border:1px solid #000 !important; padding:5px 8px !important; }
+    .print-area thead tr, .print-area thead th { background:#ffffff !important; font-weight:700 !important; text-align:center !important; }
+    .print-area tbody tr { background:#ffffff !important; }
+    .print-area [class*="border"] { border-color:#000 !important; }
+  }
+</style>
+@endpush
 <div x-data="{
         from: '2026-06-01', to: '2026-07-31',
         dateCol: {{ $r['dateCol'] }},
@@ -71,7 +85,7 @@ if ($jenis === 'pasien') {
     }">
 
     <div class="mb-4 flex items-center justify-between gap-3 no-print">
-        <a href="{{ route('operator.laporan.index') }}" class="inline-flex items-center gap-1.5 text-sm font-medium text-[#8b8578] hover:text-brand-700"><x-icon name="arrow-left" class="w-4 h-4"/> Kembali ke laporan</a>
+        <a href="{{ route('operator.laporan.index') }}" class="inline-flex items-center gap-1.5 text-sm font-medium text-[#64748b] hover:text-brand-700"><x-icon name="arrow-left" class="w-4 h-4"/> Kembali ke laporan</a>
         <button type="button"
                 x-on:click="const simpan = perPage; perPage = 1000000; $nextTick(() => { window.print(); perPage = simpan; })"
                 class="rounded-full bg-accent-500 text-brand-950 px-4 py-2.5 text-sm font-medium hover:bg-accent-600 transition inline-flex items-center gap-2"><x-icon name="download" class="w-4 h-4"/> Export PDF</button>
@@ -85,14 +99,14 @@ if ($jenis === 'pasien') {
     @if($jenis === 'menu')
         {{-- Filter waktu makan: laporan & unduhan mengikuti pilihan ini --}}
         <div class="mb-5 flex flex-wrap items-center gap-2 no-print">
-            <span class="text-sm text-[#8b8578] mr-1">Waktu makan:</span>
+            <span class="text-sm text-[#64748b] mr-1">Waktu makan:</span>
             <a href="{{ route('operator.laporan.show', 'menu') }}"
-               class="rounded-full px-4 py-2 text-sm border transition {{ ! $waktu ? 'bg-brand-900 text-white border-brand-900' : 'bg-[#fffdfa] text-[#8b8578] border-[#ece5d6] hover:border-accent-400' }}">
+               class="rounded-full px-4 py-2 text-sm border transition {{ ! $waktu ? 'bg-brand-900 text-white border-brand-900' : 'bg-[#ffffff] text-[#64748b] border-[#e2e8f0] hover:border-accent-400' }}">
                 Semua
             </a>
-            @foreach(\App\Models\Menu::WAKTU as $key => $label)
+            @foreach(\App\Models\Menu::waktuList() as $key => $label)
                 <a href="{{ route('operator.laporan.show', ['jenis' => 'menu', 'waktu' => $key]) }}"
-                   class="rounded-full px-4 py-2 text-sm border transition {{ $waktu === $key ? 'bg-brand-900 text-white border-brand-900' : 'bg-[#fffdfa] text-[#8b8578] border-[#ece5d6] hover:border-accent-400' }}">
+                   class="rounded-full px-4 py-2 text-sm border transition {{ $waktu === $key ? 'bg-brand-900 text-white border-brand-900' : 'bg-[#ffffff] text-[#64748b] border-[#e2e8f0] hover:border-accent-400' }}">
                     {{ $label }}
                 </a>
             @endforeach
@@ -100,38 +114,38 @@ if ($jenis === 'pasien') {
     @endif
 
     <div class="print-area">
-        <div class="hidden print:block mb-4 border-b-2 pb-3" style="border-color:#233842;">
-            <p class="font-display text-lg font-semibold text-brand-900">SPK Diet Diabetes — Laporan {{ $r['judul'] }}</p>
-            <p class="text-xs text-[#6b6152]">@if($r['dateCol'] >= 0)Periode: <span x-text="from"></span> s.d. <span x-text="to"></span> · @endif Dicetak oleh Operator</p>
+        <div class="hidden print:block mb-3">
+            @include('partials.kop-surat', ['kopDoc' => 'Laporan ' . $r['judul']])
+            <p class="text-xs" style="text-align:center;color:#64748b;margin-top:-6px;">@if($r['dateCol'] >= 0)Periode: <span x-text="from"></span> s.d. <span x-text="to"></span> · @endif Dicetak oleh Operator</p>
         </div>
 
-        <div class="rounded-lg bg-[#fffdfa] border border-[#ece5d6] overflow-hidden">
+        <div class="rounded-lg bg-[#ffffff] border border-[#e2e8f0] shadow-sm overflow-hidden">
             @if($r['dateCol'] >= 0)
-                <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center border-b border-[#f3ede0] no-print">
+                <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center border-b border-[#eef2f7] no-print">
                     <div class="flex flex-wrap items-center gap-2 text-sm">
-                        <span class="text-[#8b8578]">Periode:</span>
-                        <input type="date" x-model="from" class="rounded-md border border-[#e4ddd0] bg-[#fbf9f5] px-3 py-2 text-sm text-ink focus:outline-none focus:border-accent-500" />
-                        <span class="text-[#8b8578]">—</span>
-                        <input type="date" x-model="to" class="rounded-md border border-[#e4ddd0] bg-[#fbf9f5] px-3 py-2 text-sm text-ink focus:outline-none focus:border-accent-500" />
+                        <span class="text-[#64748b]">Periode:</span>
+                        <input type="date" x-model="from" class="rounded-md border border-[#e2e8f0] bg-[#f8fafc] px-3 py-2 text-sm text-ink focus:outline-none focus:border-accent-500" />
+                        <span class="text-[#64748b]">—</span>
+                        <input type="date" x-model="to" class="rounded-md border border-[#e2e8f0] bg-[#f8fafc] px-3 py-2 text-sm text-ink focus:outline-none focus:border-accent-500" />
                         <button type="button" x-on:click="from='2026-06-01'; to='2026-07-31'" class="text-sm font-medium text-accent-700 hover:text-accent-600 ml-1">Reset</button>
                     </div>
                 </div>
             @else
-                <div class="px-4 py-3 border-b border-[#f3ede0] text-xs text-[#8b8578] no-print">Laporan ini tidak difilter berdasarkan tanggal.</div>
+                <div class="px-4 py-3 border-b border-[#eef2f7] text-xs text-[#64748b] no-print">Laporan ini tidak difilter berdasarkan tanggal.</div>
             @endif
 
             <div class="overflow-x-auto scroll-slim">
                 <table class="w-full text-sm min-w-[640px]">
                     <thead>
-                        <tr class="text-left text-[11.5px] uppercase tracking-wide text-[#8b8578] bg-[#f8f4ec]">
+                        <tr class="text-left text-[11.5px] uppercase tracking-wide text-[#64748b] bg-[#eef2f7]">
                             @foreach($r['cols'] as $c)<th class="px-4 py-3 font-medium whitespace-nowrap">{{ $c }}</th>@endforeach
                         </tr>
                     </thead>
                     <tbody>
                         <template x-for="(row, ri) in paged" :key="ri">
-                            <tr class="border-t border-[#f3ede0] hover:bg-[#faf5ea] transition">
+                            <tr class="border-t border-[#eef2f7] hover:bg-[#faf5ea] transition">
                                 <template x-for="(cell, ci) in row" :key="ci">
-                                    <td class="px-4 py-3 whitespace-nowrap" :class="ci===0 ? 'font-medium text-ink' : 'text-[#8b8578]'">
+                                    <td class="px-4 py-3 whitespace-nowrap" :class="ci===0 ? 'font-medium text-ink' : 'text-[#64748b]'">
                                         <template x-if="cell==='Aktif'"><span class="rounded-full bg-[#dcebe0] text-[#3f7a52] px-2.5 py-0.5 text-[11px] font-medium">Aktif</span></template>
                                         <template x-if="cell==='Nonaktif'"><span class="rounded-full bg-[#f0dede] text-[#9a5b5b] px-2.5 py-0.5 text-[11px] font-medium">Nonaktif</span></template>
                                         <template x-if="cell!=='Aktif' && cell!=='Nonaktif'"><span x-text="cell"></span></template>
@@ -139,7 +153,7 @@ if ($jenis === 'pasien') {
                                 </template>
                             </tr>
                         </template>
-                        <tr x-show="result.length === 0"><td colspan="{{ count($r['cols']) }}" class="px-4 py-10 text-center text-[#8b8578]">Tidak ada data pada rentang tanggal ini.</td></tr>
+                        <tr x-show="result.length === 0"><td colspan="{{ count($r['cols']) }}" class="px-4 py-10 text-center text-[#64748b]">Tidak ada data pada rentang tanggal ini.</td></tr>
                     </tbody>
                 </table>
             </div>

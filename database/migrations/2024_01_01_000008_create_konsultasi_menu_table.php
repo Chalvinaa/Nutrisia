@@ -11,7 +11,7 @@ return new class extends Migration {
             $table->id();
             $table->foreignId('konsultasi_id')->constrained('konsultasi')->cascadeOnDelete();
             $table->foreignId('menu_id')->constrained('menu')->cascadeOnDelete();
-            $table->enum('waktu_makan', ['pagi', 'selingan-siang', 'siang', 'selingan-sore', 'malam']);
+            $table->string('waktu_makan', 50);
             $table->decimal('yi_score', 10, 6);
             $table->unsignedTinyInteger('ranking');
             $table->timestamps();

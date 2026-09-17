@@ -9,7 +9,7 @@ return new class extends Migration {
         Schema::create('menu', function (Blueprint $table) {
             $table->id();
             $table->string('nama');
-            $table->enum('waktu_makan', ['pagi', 'selingan-siang', 'siang', 'selingan-sore', 'malam']);
+            $table->string('waktu_makan', 50);
             $table->decimal('kalori', 8, 2);
             $table->decimal('karbohidrat', 8, 2);
             $table->decimal('protein', 8, 2);
@@ -17,7 +17,6 @@ return new class extends Migration {
             $table->decimal('natrium', 8, 2);
             $table->decimal('gula', 8, 2)->default(0);   // disimpan & ditampilkan; bukan kriteria MOORA
             $table->decimal('serat', 8, 2);
-            $table->text('saran')->nullable();
             $table->boolean('aktif')->default(true);
             $table->timestamps();
         });

@@ -32,20 +32,20 @@ $penyakit = $penyakitDb->map(fn($p)=>[
                 return confirm('Hapus permanen penyakit ' + p.nama + ' ?\nBobot kriterianya ikut terhapus dan tidak dapat dibatalkan.');
             }
         }">
-        <div class="mb-4 flex items-center gap-2 rounded-md border border-[#e4ddd0] bg-[#fffdfa] px-3 py-2.5 text-sm sm:w-80">
-            <x-icon name="search" class="w-4 h-4 text-[#8b8578]" />
-            <input type="text" x-model="search" placeholder="Cari penyakit..." class="w-full bg-transparent text-ink placeholder:text-[#8b8578]/70 focus:outline-none" />
+        <div class="mb-4 flex items-center gap-2 rounded-md border border-[#e2e8f0] bg-[#ffffff] px-3 py-2.5 text-sm sm:w-80">
+            <x-icon name="search" class="w-4 h-4 text-[#64748b]" />
+            <input type="text" x-model="search" placeholder="Cari penyakit..." class="w-full bg-transparent text-ink placeholder:text-[#64748b]/70 focus:outline-none" />
         </div>
 
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <template x-for="p in result" :key="p.id">
-                <div class="rounded-lg bg-[#fffdfa] border border-[#ece5d6] p-5 flex flex-col">
+                <div class="rounded-lg bg-[#ffffff] border border-[#e2e8f0] shadow-sm p-5 flex flex-col">
                     <div class="flex items-start justify-between gap-2">
                         <h3 class="font-display text-lg font-semibold text-ink" x-text="p.nama"></h3>
                         <span class="rounded-full px-2.5 py-0.5 text-[11px] font-medium shrink-0" :class="p.aktif ? 'bg-[#dcebe0] text-[#3f7a52]' : 'bg-[#f0dede] text-[#9a5b5b]'" x-text="p.aktif ? 'Aktif' : 'Nonaktif'"></span>
                     </div>
-                    <p class="mt-1.5 text-sm text-[#8b8578] flex-1" x-text="p.desc"></p>
-                    <div class="mt-4 flex items-center gap-3 border-t border-[#f3ede0] pt-3">
+                    <p class="mt-1.5 text-sm text-[#64748b] flex-1" x-text="p.desc"></p>
+                    <div class="mt-4 flex items-center gap-3 border-t border-[#eef2f7] pt-3">
                         <a :href="'/operator/penyakit/' + p.id" class="text-sm font-medium text-[#4a6572] hover:text-brand-700">Detail</a>
                         <a :href="'/operator/penyakit/' + p.id + '/edit'" class="text-sm font-medium text-accent-700 hover:text-accent-600">Edit</a>
 
@@ -69,7 +69,7 @@ $penyakit = $penyakitDb->map(fn($p)=>[
                                 <button type="submit"
                                         :title="p.dipakai ? 'Sudah dipakai — tidak dapat dihapus' : 'Hapus penyakit'"
                                         class="grid place-items-center w-8 h-8 rounded-lg transition"
-                                        :class="p.dipakai ? 'text-[#c9beac] cursor-not-allowed' : 'text-[#9a5b5b] hover:bg-[#f0dede]'">
+                                        :class="p.dipakai ? 'text-[#cbd5e1] cursor-not-allowed' : 'text-[#9a5b5b] hover:bg-[#f0dede]'">
                                     <x-icon name="trash" class="w-4 h-4" />
                                 </button>
                             </form>
@@ -78,6 +78,6 @@ $penyakit = $penyakitDb->map(fn($p)=>[
                 </div>
             </template>
         </div>
-        <p x-show="result.length === 0" class="text-center text-[#8b8578] py-10">Tidak ada penyakit yang cocok.</p>
+        <p x-show="result.length === 0" class="text-center text-[#64748b] py-10">Tidak ada penyakit yang cocok.</p>
     </div>
 @endsection

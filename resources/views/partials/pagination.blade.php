@@ -5,8 +5,8 @@
 --}}
 @php $label = $label ?? 'data'; @endphp
 
-<div class="flex flex-col gap-3 border-t border-[#f3ede0] px-5 py-3 sm:flex-row sm:items-center sm:justify-between no-print">
-    <p class="text-sm text-[#8b8578]">
+<div class="flex flex-col gap-3 border-t border-[#eef2f7] px-5 py-3 sm:flex-row sm:items-center sm:justify-between no-print">
+    <p class="text-sm text-[#64748b]">
         Menampilkan
         <span class="font-semibold text-ink" x-text="paged.length"></span>
         dari <span class="font-semibold text-ink" x-text="result.length"></span> {{ $label }}
@@ -18,14 +18,14 @@
     <div class="flex items-center gap-1.5" x-show="totalPages > 1" x-cloak>
         {{-- Tampilkan lebih banyak per halaman --}}
         <select x-model.number="perPage" x-on:change="page = 1"
-                class="mr-2 rounded-lg border border-[#e4ddd0] bg-[#fbf9f5] px-2 py-1.5 text-xs text-ink focus:outline-none focus:border-accent-500">
+                class="mr-2 rounded-lg border border-[#e2e8f0] bg-[#f8fafc] px-2 py-1.5 text-xs text-ink focus:outline-none focus:border-accent-500">
             <option value="10">10 / halaman</option>
             <option value="25">25 / halaman</option>
             <option value="50">50 / halaman</option>
         </select>
 
         <button type="button" x-on:click="page = Math.max(1, curPage - 1)" :disabled="curPage <= 1"
-                class="grid place-items-center w-8 h-8 rounded-lg border border-[#e4ddd0] text-ink/70 transition"
+                class="grid place-items-center w-8 h-8 rounded-lg border border-[#e2e8f0] text-ink/70 transition"
                 :class="curPage <= 1 ? 'opacity-40 cursor-not-allowed' : 'hover:border-accent-400 hover:text-accent-700'"
                 title="Sebelumnya">&lsaquo;</button>
 
@@ -34,11 +34,11 @@
                     class="w-8 h-8 rounded-lg border text-xs font-medium transition"
                     :class="n === curPage
                         ? 'bg-brand-900 text-white border-brand-900'
-                        : 'border-[#e4ddd0] text-ink/70 hover:border-accent-400 hover:text-accent-700'"></button>
+                        : 'border-[#e2e8f0] text-ink/70 hover:border-accent-400 hover:text-accent-700'"></button>
         </template>
 
         <button type="button" x-on:click="page = Math.min(totalPages, curPage + 1)" :disabled="curPage >= totalPages"
-                class="grid place-items-center w-8 h-8 rounded-lg border border-[#e4ddd0] text-ink/70 transition"
+                class="grid place-items-center w-8 h-8 rounded-lg border border-[#e2e8f0] text-ink/70 transition"
                 :class="curPage >= totalPages ? 'opacity-40 cursor-not-allowed' : 'hover:border-accent-400 hover:text-accent-700'"
                 title="Berikutnya">&rsaquo;</button>
     </div>
