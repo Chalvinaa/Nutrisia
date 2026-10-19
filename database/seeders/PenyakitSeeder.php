@@ -11,7 +11,7 @@ class PenyakitSeeder extends Seeder
     {
         // Urutan mengikuti kode kriteria di bawah
         $kode = ['kalori', 'karbohidrat', 'protein', 'lemak', 'natrium', 'serat'];
-        $kriteria = Kriteria::whereIn('kode', $kode)->get()->keyBy('kode');
+        $kriteria = Kriteria::whereIn('id_kriteria', $kode)->get()->keyBy('id_kriteria');
 
         // [nama, deskripsi, bobot[], jenis[]]
         // Jenis (cost/benefit) DAPAT BERBEDA antar penyakit. Contoh penting:
@@ -20,7 +20,8 @@ class PenyakitSeeder extends Seeder
         $daftar = [
             [
                 'Hipertensi', 'Batasi natrium, tingkatkan kalium.',
-                [0.15, 0.20, 0.15, 0.15, 0.25, 0.10],
+                // Bobot dari petugas gizi (kepentingan 6,6,6,3,8,5 / total 34) -> Natrium tertinggi
+                [0.1765, 0.1765, 0.1765, 0.0882, 0.2353, 0.1471],
                 ['cost', 'cost', 'benefit', 'cost', 'cost', 'benefit'],
             ],
             [
@@ -57,8 +58,8 @@ class PenyakitSeeder extends Seeder
 
         foreach ($daftar as [$nama, $desc, $bobot, $jenis]) {
             $p = Penyakit::updateOrCreate(['nama' => $nama], [
-                'deskripsi_singkat' => $desc,
-                'aktif'             => true,
+                'deskripsi' => $desc,
+                'aktif'     => true,
             ]);
 
             $sync = [];
@@ -66,12 +67,12 @@ class PenyakitSeeder extends Seeder
                 if (! isset($kriteria[$k])) {
                     continue;
                 }
-                $sync[$kriteria[$k]->id] = [
+                $sync[$kriteria[$k]->getKey()] = [
                     'bobot' => $bobot[$i],
                     'tipe'  => $jenis[$i],
                 ];
             }
-            $p->kriteria()->sync($sync);
+            $p->setBobot($sync);
         }
     }
 }

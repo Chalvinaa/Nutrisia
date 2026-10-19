@@ -53,7 +53,7 @@
                        class="rounded border-brand-300 text-brand-600 focus:ring-brand-400" />
                 Ingat saya
             </label>
-            <a href="{{ route('operator.password.forgot') }}" class="text-[13px] font-medium text-brand-700 hover:text-brand-800">Lupa kata sandi?</a>
+            <a href="{{ route('kepalagizi.password.forgot') }}" class="text-[13px] font-medium text-brand-700 hover:text-brand-800">Lupa kata sandi?</a>
         </div>
 
         <div class="pt-2">
@@ -62,6 +62,6 @@
     </form>
 
     <p class="mt-6 text-center text-[13px] text-ink/45">
-        Sistem akan mengarahkan Anda sesuai peran akun. Hubungi Operator bila lupa password.
+        Sistem akan mengarahkan Anda sesuai peran akun. Hubungi Kepala Gizi bila lupa password.
     </p>
 @endsection

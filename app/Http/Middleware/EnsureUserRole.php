@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 class EnsureUserRole
 {
     /**
-     * Dipakai di route: ->middleware('role:operator') atau 'role:ahli_gizi'
+     * Dipakai di route: ->middleware('role:kepala_gizi') atau 'role:petugas_gizi'
      * Peran diambil dari akun yang login (kolom users.role).
      */
     public function handle(Request $request, Closure $next, string $role): Response
@@ -27,13 +27,13 @@ class EnsureUserRole
             $request->session()->invalidate();
             $request->session()->regenerateToken();
             return redirect()->route('login')
-                ->withErrors(['email' => 'Akun Anda dinonaktifkan. Hubungi Operator.']);
+                ->withErrors(['email' => 'Akun Anda dinonaktifkan. Hubungi Kepala Gizi.']);
         }
 
         // Salah area → arahkan ke beranda sesuai perannya sendiri.
         // Akun peran ganda ('keduanya') dapat mengakses kedua area.
-        $boleh = ($role === 'operator'  && $user->isOperator())
-              || ($role === 'ahli_gizi' && $user->isAhliGizi());
+        $boleh = ($role === 'kepala_gizi'  && $user->isKepalaGizi())
+              || ($role === 'petugas_gizi' && $user->isPetugasGizi());
         if (! $boleh) {
             return redirect(AuthController::beranda($user));
         }

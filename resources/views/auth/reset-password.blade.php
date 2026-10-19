@@ -6,9 +6,9 @@
         <p class="font-display text-2xl tracking-[0.14em] uppercase text-ink/90">Nutrisia <em class="not-italic">SPK</em></p>
     </div>
 
-    <p class="font-display italic text-[15px] text-brand-600">Akun Operator</p>
+    <p class="font-display italic text-[15px] text-brand-600">Akun Kepala Gizi</p>
     <h2 class="mt-1 font-display text-4xl font-semibold text-ink">Kata Sandi Baru</h2>
-    <p class="mt-2 text-sm text-ink/60">Buat kata sandi baru untuk akun Operator Anda.</p>
+    <p class="mt-2 text-sm text-ink/60">Buat kata sandi baru untuk akun Kepala Gizi Anda.</p>
 
     @if($errors->any())
         <div class="mt-5 flex items-start gap-2 rounded-md border border-rose-200 bg-rose-50 px-3.5 py-3 text-sm text-rose-700">
@@ -16,7 +16,7 @@
         </div>
     @endif
 
-    <form action="{{ route('operator.password.update') }}" method="POST" class="mt-8 space-y-5">
+    <form action="{{ route('kepalagizi.password.update') }}" method="POST" class="mt-8 space-y-5">
         @csrf
         <input type="hidden" name="token" value="{{ $token }}">
         <div>

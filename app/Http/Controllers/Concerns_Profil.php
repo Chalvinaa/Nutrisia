@@ -1,7 +1,6 @@
 <?php
 namespace App\Http\Controllers;
 
-use App\Models\LogAktivitas;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -19,7 +18,7 @@ trait Concerns_Profil
     public function update(Request $request)
     {
         $data = $request->validate([
-            'nama' => ['required', 'string', 'max:255'],
+            'nama' => ['required', 'string', 'max:100'],
         ], [
             'nama.required' => 'Nama lengkap wajib diisi.',
         ]);
@@ -28,7 +27,6 @@ trait Concerns_Profil
         $user->name = $data['nama'];
         $user->save();
 
-        LogAktivitas::catat('Memperbarui nama profil');
 
         return back()->with('status', 'Nama berhasil diperbarui.');
     }
@@ -51,9 +49,9 @@ trait Concerns_Profil
 
         $user = Auth::user();
         $user->password = $data['password_baru'];
+        $user->sandi_terakhir = $data['password_baru']; // catat versi teks untuk bantuan lupa sandi
         $user->save();
 
-        LogAktivitas::catat('Mengubah password sendiri');
 
         return back()->with('status', 'Password berhasil diperbarui.');
     }

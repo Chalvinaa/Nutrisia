@@ -5,7 +5,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class PembagianMakan extends Model
 {
-    protected $table = 'pembagian_makan';
+    protected $table = 'waktu_makan';
+    protected $primaryKey = 'waktu_makan';   // pagi, selingan-siang, siang, ... (unik)
+    public $incrementing = false;
+    protected $keyType = 'string';
     protected $fillable = ['waktu_makan', 'label', 'kode_prefix', 'persentase', 'urutan', 'aktif'];
     protected $casts = ['persentase' => 'float', 'aktif' => 'boolean'];
 

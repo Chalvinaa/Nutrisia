@@ -6,9 +6,9 @@
         <p class="font-display text-2xl tracking-[0.14em] uppercase text-ink/90">Nutrisia <em class="not-italic">SPK</em></p>
     </div>
 
-    <p class="font-display italic text-[15px] text-brand-600">Akun Operator</p>
+    <p class="font-display italic text-[15px] text-brand-600">Akun Kepala Gizi</p>
     <h2 class="mt-1 font-display text-4xl font-semibold text-ink">Lupa Kata Sandi</h2>
-    <p class="mt-2 text-sm text-ink/60">Masukkan email akun Operator Anda. Kami akan mengirim tautan untuk membuat kata sandi baru.</p>
+    <p class="mt-2 text-sm text-ink/60">Masukkan email akun Kepala Gizi Anda. Kami akan mengirim tautan untuk membuat kata sandi baru.</p>
 
     @if(session('status'))
         <div class="mt-5 rounded-md border border-emerald-200 bg-emerald-50 px-3.5 py-3 text-sm text-emerald-700">{{ session('status') }}</div>
@@ -19,11 +19,11 @@
         </div>
     @endif
 
-    <form action="{{ route('operator.password.email') }}" method="POST" class="mt-8 space-y-5">
+    <form action="{{ route('kepalagizi.password.email') }}" method="POST" class="mt-8 space-y-5">
         @csrf
         <div>
-            <label for="email" class="block text-sm text-ink/70 mb-1.5">Email Operator</label>
-            <input type="email" id="email" name="email" value="{{ old('email') }}" placeholder="mis. operator@nutrisia.id" required autofocus
+            <label for="email" class="block text-sm text-ink/70 mb-1.5">Email Kepala Gizi</label>
+            <input type="email" id="email" name="email" value="{{ old('email') }}" placeholder="mis. nama@nutrisia.id" required autofocus
                    class="w-full rounded-md border bg-[#f8fafc] px-3.5 py-3 text-sm text-ink placeholder:text-ink/40 focus:ring-2 focus:ring-brand-500/20 focus:outline-none {{ $errors->any() ? 'border-rose-300 focus:border-rose-400' : 'border-brand-200 focus:border-brand-500' }}" />
         </div>
         <div class="pt-2">

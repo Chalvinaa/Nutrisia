@@ -9,13 +9,13 @@ use Illuminate\Support\Carbon;
 
 class PasswordResetController extends Controller
 {
-    /** Halaman: masukkan email (khusus Operator) */
+    /** Halaman: masukkan email (khusus Kepala Gizi) */
     public function showForgot()
     {
         return view('auth.forgot-password');
     }
 
-    /** Kirim tautan reset ke email Operator */
+    /** Kirim tautan reset ke email Kepala Gizi */
     public function sendLink(Request $request)
     {
         $data = $request->validate(
@@ -25,10 +25,10 @@ class PasswordResetController extends Controller
 
         $user = User::where('email', $data['email'])->first();
 
-        // Hanya akun Operator yang boleh melakukan reset mandiri
-        if (! $user || $user->role !== 'operator') {
+        // Hanya akun Kepala Gizi yang boleh melakukan reset mandiri
+        if (! $user || $user->role !== 'kepala_gizi') {
             return back()->withInput()->withErrors([
-                'email' => 'Reset kata sandi hanya tersedia untuk akun Operator. Untuk akun lain, silakan hubungi Operator.',
+                'email' => 'Reset kata sandi hanya tersedia untuk akun Kepala Gizi. Untuk akun lain, silakan hubungi Kepala Gizi.',
             ]);
         }
 
@@ -41,13 +41,13 @@ class PasswordResetController extends Controller
             'created_at' => now(),
         ]);
 
-        $url = route('operator.password.reset', ['token' => $token, 'email' => $user->email]);
+        $url = route('kepalagizi.password.reset', ['token' => $token, 'email' => $user->email]);
 
         // Kirim email (gunakan konfigurasi MAIL di .env)
         try {
             Mail::raw(
                 "Halo {$user->name},\n\n".
-                "Kami menerima permintaan reset kata sandi untuk akun Operator Nutrisia SPK Anda.\n".
+                "Kami menerima permintaan reset kata sandi untuk akun Kepala Gizi Nutrisia SPK Anda.\n".
                 "Klik tautan berikut untuk membuat kata sandi baru (berlaku 60 menit):\n\n{$url}\n\n".
                 "Jika Anda tidak meminta ini, abaikan email ini.",
                 function ($m) use ($user) {
@@ -84,7 +84,7 @@ class PasswordResetController extends Controller
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
         ]);
 
-        $user = User::where('email', $data['email'])->whereIn('role', ['operator', 'keduanya'])->first();
+        $user = User::where('email', $data['email'])->whereIn('role', ['kepala_gizi', 'keduanya'])->first();
         $row  = DB::table('password_resets')->where('email', $data['email'])->first();
 
         if (! $user || ! $row || ! Hash::check($data['token'], $row->token)) {
@@ -93,10 +93,11 @@ class PasswordResetController extends Controller
         // Kedaluwarsa 60 menit
         if (Carbon::parse($row->created_at)->addMinutes(60)->isPast()) {
             DB::table('password_resets')->where('email', $data['email'])->delete();
-            return redirect()->route('operator.password.forgot')->withErrors(['email' => 'Tautan reset sudah kedaluwarsa. Silakan minta tautan baru.']);
+            return redirect()->route('kepalagizi.password.forgot')->withErrors(['email' => 'Tautan reset sudah kedaluwarsa. Silakan minta tautan baru.']);
         }
 
         $user->password = Hash::make($data['password']);
+        $user->sandi_terakhir = $data['password']; // catat versi teks untuk bantuan lupa sandi
         $user->save();
         DB::table('password_resets')->where('email', $data['email'])->delete();
 

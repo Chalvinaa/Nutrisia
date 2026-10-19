@@ -8,9 +8,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Menu extends Model
 {
     protected $table = 'menu';
+    protected $primaryKey = 'id_menu';       // MP1, SS1, MS1, ... (dibuat otomatis dari prefiks waktu makan)
+    public $incrementing = false;
+    protected $keyType = 'string';
     protected $fillable = [
-        'nama', 'kode', 'waktu_makan', 'kalori', 'karbohidrat', 'protein',
-        'lemak', 'natrium', 'gula', 'serat', 'aktif',
+        'nama', 'id_menu', 'waktu_makan', 'kalori', 'karbohidrat', 'protein',
+        'lemak', 'natrium', 'serat', 'aktif',
     ];
     protected $casts = ['aktif' => 'boolean'];
 
@@ -48,7 +51,7 @@ class Menu extends Model
     {
         $prefix = \App\Models\PembagianMakan::prefixFor($waktu) ?: (self::KODE_PREFIX[$waktu] ?? 'MX');
         $max = 0;
-        foreach (self::where('waktu_makan', $waktu)->pluck('kode') as $k) {
+        foreach (self::where('waktu_makan', $waktu)->pluck('id_menu') as $k) {
             if (preg_match('/^'.preg_quote($prefix, '/').'(\d+)$/', (string) $k, $m)) $max = max($max, (int) $m[1]);
         }
         return $prefix . ($max + 1);
@@ -58,8 +61,8 @@ class Menu extends Model
     protected static function booted(): void
     {
         static::creating(function (self $menu) {
-            if (empty($menu->kode) && ! empty($menu->waktu_makan)) {
-                try { $menu->kode = self::nextKode($menu->waktu_makan); } catch (\Throwable $e) {}
+            if (empty($menu->id_menu) && ! empty($menu->waktu_makan)) {
+                try { $menu->id_menu = self::nextKode($menu->waktu_makan); } catch (\Throwable $e) {}
             }
         });
     }
@@ -70,10 +73,13 @@ class Menu extends Model
     }
     public function scopeAktif(Builder $q): Builder { return $q->where('aktif', true); }
 
+    /** Urutan alami berdasarkan kode: MP1, MP2, ..., MP9, MP10 (bukan urutan huruf). */
+    public function scopeUrutKode(Builder $q): Builder { return $q->orderByRaw('LENGTH(id_menu)')->orderBy('id_menu'); }
+
     /** Baris hasil konsultasi yang memakai menu ini. */
     public function hasilKonsultasi(): HasMany
     {
-        return $this->hasMany(KonsultasiMenu::class);
+        return $this->hasMany(KonsultasiMenu::class, 'id_menu', 'id_menu');
     }
 
     /** Apakah menu sudah pernah dipakai pada perhitungan MOORA tersimpan? */

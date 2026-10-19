@@ -1,7 +1,17 @@
 # Nutrisia SPK — Frontend (v46) + Backend Tersambung
 
+
+## PEMBARUAN TERAKHIR: nama peran disamakan di seluruh kode (butir 31)
+1. Cadangkan database (phpMyAdmin > Export).
+2. Timpa semua berkas dari zip, lalu klik dua kali `HAPUS-FOLDER-LAMA-NAMA-PERAN.bat` (dari folder utama proyek) untuk membuang folder lama. Atau hapus manual (folder `Controllers/Operator` dan `Controllers/AhliGizi` diganti `KepalaGizi` dan `PetugasGizi`; HAPUS folder lama
+   `app/Http/Controllers/Operator`, `app/Http/Controllers/AhliGizi`, `resources/views/operator`, `resources/views/ahligizi`,
+   `resources/views/partials/operator`, `resources/views/partials/ahligizi`, `resources/views/layouts/operator.blade.php`,
+   `resources/views/layouts/ahligizi.blade.php`, `tests/Feature/Operator`, dan `tests/Feature/DashboardAhliGiziTest.php`).
+3. `php artisan migrate`  (satu migrasi baru: `samakan_nama_peran`), lalu `php artisan optimize:clear` dan `php artisan view:clear`.
+4. Login ulang. Alamat baru: `/kepala-gizi/dashboard` dan `/petugas-gizi/dashboard` (bookmark lama tidak berlaku).
+
 Frontend v46 yang kamu unggah, kini SUDAH tersambung ke backend:
-model, controller, route (nama `ahligizi.*` / `operator.*`), service MOORA,
+model, controller, route (nama `petugasgizi.*` / `kepalagizi.*`), service MOORA,
 seeder, dan middleware peran. Semua tampilan membaca data asli dari database.
 
 Target: Laravel 12 / PHP 8.4+ · MySQL · Tailwind v4 (Vite).
@@ -34,13 +44,13 @@ Di terminal lain:
     php artisan serve --port=9000
 
 ## 5. Login
-    Operator  → operator / password
-    Ahli Gizi → ahligizi / password
+    Kepala Gizi  → operator / password
+    Petugas Gizi → ahligizi / password
 
 ## Catatan penting
-- Menu menyimpan 7 nilai gizi (termasuk GULA), tapi MOORA memakai 6 KRITERIA
-  (gula tidak diberi bobot) — sesuai keputusan desain & ERD-mu.
-- Alur Ahli Gizi: Konsultasi → pilih pasien → (Konsultasi Baru) tinjau data →
+- Menu menyimpan 6 nilai gizi (kalori, karbohidrat, protein, lemak, natrium, serat)
+  sesuai 6 KRITERIA MOORA. Kolom gula sudah dihapus.
+- Alur Petugas Gizi: Konsultasi → pilih pasien → (Konsultasi Baru) tinjau data →
   Lihat Hasil (MOORA, skor Yi asli) → Simpan → tampil di Riwayat. Cetak via tombol.
 - Bobot Kriteria: 1 "set" = 1 penyakit. Tambah/Edit dgn validasi total 100% live.
 - Import Excel di Manajemen Menu masih berupa UI (belum ada handler) — bisa
@@ -48,14 +58,14 @@ Di terminal lain:
 
 ## Login (diperbarui)
 Halaman login kini HANYA meminta **email + password**. Tidak ada lagi tombol
-"Masuk sebagai Ahli Gizi / Operator" — sistem membaca kolom `users.role` dan
+"Masuk sebagai Petugas Gizi / Kepala Gizi" — sistem membaca kolom `users.role` dan
 mengarahkan sendiri:
-    role = operator   → /operator/dashboard
-    role = ahli_gizi  → /ahli-gizi/dashboard
+    role = kepala_gizi   → /kepala-gizi/dashboard
+    role = petugas_gizi  → /petugas-gizi/dashboard
 
 Perilaku tambahan:
 - Password salah / email tidak terdaftar → "Email atau password salah."
-- Akun dinonaktifkan Operator        → "Akun Anda dinonaktifkan. Hubungi Operator."
+- Akun dinonaktifkan Kepala Gizi        → "Akun Anda dinonaktifkan. Hubungi Kepala Gizi."
 - Maksimal 5 percobaan gagal per menit (anti brute force).
 - Centang "Ingat saya" untuk sesi yang lebih lama.
 - Bila user membuka area yang bukan haknya, otomatis dialihkan ke dashboard-nya
@@ -63,7 +73,7 @@ Perilaku tambahan:
 - Logout mengembalikan ke halaman login beserta pesan konfirmasi.
 
 ## Import Menu dari Excel/CSV (SUDAH BERFUNGSI)
-Operator → Manajemen Menu → pilih kategori → tombol **Import Excel**.
+Kepala Gizi → Manajemen Menu → pilih kategori → tombol **Import Excel**.
 
 - Format didukung: **.xlsx** dan **.csv** (maks 5 MB). Format .xls lama tidak
   didukung — simpan ulang sebagai .xlsx/.csv.
@@ -77,13 +87,12 @@ Operator → Manajemen Menu → pilih kategori → tombol **Import Excel**.
 - Menu dengan NAMA SAMA pada kategori itu akan DIPERBARUI (bukan digandakan).
 - Baris tanpa nama atau bernilai bukan angka akan DILEWATI, dan alasannya
   ditampilkan setelah proses (maks 8 baris pertama).
-- Aktivitas import tercatat di Log Aktivitas.
 
 ## Bobot & Jenis (Cost/Benefit) PER PENYAKIT — diperbarui
 Keduanya kini tersimpan di pivot `bobot_kriteria (penyakit_id, kriteria_id, bobot, tipe)`,
 sehingga SATU kriteria bisa berbeda sifat antar penyakit.
 
-Operator → Bobot Kriteria → Edit:
+Kepala Gizi → Bobot Kriteria → Edit:
 - Kolom "Jenis" kini berupa PILIHAN (Cost / Benefit), bukan lagi label mati.
 - Tombol Simpan nonaktif bila total bobot ≠ 1.00 ATAU tidak ada satu pun Benefit.
 - Validasi yang sama juga diperiksa ulang di server (tidak bisa ditembus).
@@ -100,7 +109,7 @@ pada tabel bobot_kriteria terbentuk.
 
 ## Struktur tabel users (disesuaikan dengan ERD)
     id, name, username, email (UNIQUE, untuk login), password,
-    role (operator | ahli_gizi), is_active, timestamps
+    role (kepala_gizi | petugas_gizi | keduanya), is_active, timestamps
 
 - LOGIN memakai **email + password**; peran dibaca dari kolom `role`.
 - Kolom `aktif` diganti menjadi **`is_active`** agar sama dengan ERD.
@@ -114,9 +123,9 @@ Akun bawaan seeder:
 
 WAJIB jalankan ulang: php artisan migrate:fresh --seed
 
-## Revisi bagian Operator
-1. **Minimal satu Operator aktif.** Operator terakhir yang aktif tidak dapat
-   dinonaktifkan, dan perannya tidak dapat diubah menjadi Ahli Gizi. Operator
+## Revisi bagian Kepala Gizi
+1. **Minimal satu Kepala Gizi aktif.** Kepala Gizi terakhir yang aktif tidak dapat
+   dinonaktifkan, dan perannya tidak dapat diubah menjadi Petugas Gizi. Kepala Gizi
    juga tidak dapat menonaktifkan akunnya sendiri.
 2. **Profil kini sinkron.** Sebelumnya halaman Profil memakai data contoh
    (hardcoded), dan nama field form tidak cocok dengan controller ('nama' vs
@@ -132,7 +141,7 @@ WAJIB jalankan ulang: php artisan migrate:fresh --seed
 5. **Aksi berupa ikon** pada Manajemen Menu: Edit (pensil),
    Aktifkan/Nonaktifkan (centang/silang), Hapus (tong sampah).
 
-## Revisi lanjutan Operator (v50)
+## Revisi lanjutan Kepala Gizi (v50)
 1. **Tambah Set Bobot** — penyakit yang sudah punya bobot tetap tampil di
    dropdown tetapi tidak dapat dipilih (diberi keterangan "sudah punya bobot").
    Dicegah juga di server; untuk mengubah gunakan menu Edit.
@@ -141,7 +150,7 @@ WAJIB jalankan ulang: php artisan migrate:fresh --seed
 3. **Laporan Data Menu** — dapat difilter per waktu makan lewat tab.
    Judul laporan dan hasil unduhan mengikuti filter yang sedang aktif.
 4. **Pagination** — semua tabel besar (pasien, menu, user, riwayat, konsultasi,
-   log aktivitas, laporan) kini menampilkan 10 baris per halaman, dengan tombol
+   laporan) kini menampilkan 10 baris per halaman, dengan tombol
    nomor halaman dan pilihan 10/25/50 per halaman. Pencarian & filter tetap
    berjalan; halaman otomatis menyesuaikan bila hasil menyusut.
 5. **Cetak lanskap** — laporan berkolom banyak (mis. Data Menu) otomatis dicetak
@@ -162,17 +171,17 @@ Aturan hapus (sama seperti menu):
   tampilan maupun di server). Gunakan Nonaktifkan agar tidak dipilih lagi
   pada data baru, tanpa merusak riwayat.
 
-## Revisi Ahli Gizi (v53)
+## Revisi Petugas Gizi (v53)
 1. **Laporan Data Konsultasi** — kolom "Menu Terpilih (Pagi)" dihapus.
-   Kolom kini: Tanggal, Pasien, Penyakit Penyerta, Kebutuhan Kalori, Ahli Gizi.
+   Kolom kini: Tanggal, Pasien, Penyakit Penyerta, Kebutuhan Kalori, Petugas Gizi.
 2. **Tombol Konsultasi** — sebelumnya baris tabel memakai klik-baris (@click) yang
    tidak selalu memicu navigasi. Diganti tombol "Konsultasi" nyata (link) per
    baris, sehingga pasti membuka halaman konsultasi pasien tersebut.
-3. **Profil Ahli Gizi** — informasi akun (nama, username, email, peran) kini
-   read-only; hanya Operator yang dapat mengubahnya lewat Manajemen User.
-   Ahli Gizi hanya dapat mengubah password. Pembatasan ini diberlakukan di
+3. **Profil Petugas Gizi** — informasi akun (nama, username, email, peran) kini
+   read-only; hanya Kepala Gizi yang dapat mengubahnya lewat Manajemen User.
+   Petugas Gizi hanya dapat mengubah password. Pembatasan ini diberlakukan di
    tampilan (form nama dihapus) dan di server (update nama ditolak).
-   Profil Operator tetap dapat mengubah namanya sendiri.
+   Profil Kepala Gizi tetap dapat mengubah namanya sendiri.
 
 ## Alur Konsultasi diperbarui (v56)
 Alur kini bertahap sesuai permintaan:
@@ -195,12 +204,12 @@ WAJIB agar menu bertambah: php artisan db:seed --class=MenuSeeder
 ## Revisi v53
 1. **Laporan Data Konsultasi** — kolom "Menu Terpilih" dan "Kebutuhan Kalori"
    dihilangkan. Kini menampilkan: Tanggal Konsultasi, Pasien, Penyakit Penyerta,
-   dan Ditangani Ahli Gizi.
-2. **Tombol Konsultasi (Ahli Gizi)** — sebelumnya tidak berfungsi karena URL
+   dan Ditangani Petugas Gizi.
+2. **Tombol Konsultasi (Petugas Gizi)** — sebelumnya tidak berfungsi karena URL
    pada tombol rusak (tanda kutip Blade tercampur dengan ekspresi Alpine).
    Diperbaiki menjadi tautan langsung ke halaman konsултasi pasien terkait.
-3. **Profil Ahli Gizi** — informasi akun (nama/username/email) hanya bisa diubah
-   Operator lewat Manajemen User. Ahli gizi hanya dapat mengubah password.
+3. **Profil Petugas Gizi** — informasi akun (nama/username/email) hanya bisa diubah
+   Kepala Gizi lewat Manajemen User. Ahli gizi hanya dapat mengubah password.
    Ditegakkan di tampilan (field terkunci), route (endpoint ubah nama dihapus),
    dan controller (permintaan ubah nama ditolak).
 
@@ -290,19 +299,39 @@ PERBAIKAN:
 CATATAN: menu kacau yang terlanjur terimpor sebelumnya (mis. baris ";;;;;;;")
 perlu dihapus manual lewat tombol hapus di Manajemen Menu.
 
-## Bobot "Tanpa Penyakit Penyerta" tersambung Operator ↔ Ahli Gizi (v66)
+## Bobot "Tanpa Penyakit Penyerta" tersambung Kepala Gizi ↔ Petugas Gizi (v66)
 MASALAH: form data pasien punya opsi kosong "Tidak ada / Tanpa penyerta" yang
 menyimpan penyakit_id = NULL. Padahal "Tanpa Penyakit Penyerta" adalah penyakit
-tersendiri yang bobotnya dikelola Operator. Akibatnya pasien tanpa penyerta
-tidak memakai bobot dari Operator (bahkan MOORA tidak menghasilkan rekomendasi).
+tersendiri yang bobotnya dikelola Kepala Gizi. Akibatnya pasien tanpa penyerta
+tidak memakai bobot dari Kepala Gizi (bahkan MOORA tidak menghasilkan rekomendasi).
 
 PERBAIKAN:
 - Opsi kosong dihapus. Dropdown kini selalu memilih record penyakit yang nyata;
   bila pasien belum punya penyakit, otomatis terpilih "Tanpa Penyakit Penyerta".
-- Sisi Ahli Gizi (ringkasan, MOORA, simpan) kini membaca bobot dari record
-  penyakit yang sama dengan yang diedit Operator. Untuk data pasien lama yang
+- Sisi Petugas Gizi (ringkasan, MOORA, simpan) kini membaca bobot dari record
+  penyakit yang sama dengan yang diedit Kepala Gizi. Untuk data pasien lama yang
   terlanjur NULL, sistem otomatis memakai record "Tanpa Penyakit Penyerta"
   sebagai cadangan, lalu ter-set permanen setelah konsultasi disimpan.
 
-Hasil: mengubah bobot "Tanpa Penyakit Penyerta" di Operator langsung berpengaruh
-pada perhitungan MOORA di Ahli Gizi (identik).
+Hasil: mengubah bobot "Tanpa Penyakit Penyerta" di Kepala Gizi langsung berpengaruh
+pada perhitungan MOORA di Petugas Gizi (identik).
+
+## Pembaruan ke versi tanpa auto increment (kunci alami)
+Versi ini mengubah struktur database (ID angka dibuang; kunci utama memakai NIK, kode, dan email; nama beberapa tabel diubah: users -> user, penyakit -> penyakit_penyerta, bobot_kriteria -> bobot, pembagian_makan -> waktu_makan, moora -> perhitungan_moora).
+1. **Cadangkan database**: buka phpMyAdmin, pilih database `nutrisia`, klik **Export**, lalu simpan berkasnya.
+2. (Disarankan) Coba dulu di salinan: buat database baru, **Import** berkas cadangan tadi, ubah `DB_DATABASE` di `.env` ke database salinan itu, jalankan langkah 3-4, cek hasilnya, lalu kembalikan `DB_DATABASE` ke aslinya.
+3. Jalankan: `php artisan migrate` (jangan memakai `migrate:fresh`, nanti data hilang).
+4. Jalankan: `php artisan optimize:clear` dan `php artisan view:clear`.
+5. Login ulang (sesi lama direset). Cek: daftar pasien, riwayat konsultasi, hasil rekomendasi, Data Menu, Bobot Kriteria, dan Pembagian Waktu Makan.
+Jika migrasi berhenti dengan pesan "Migrasi dibatalkan sebelum mengubah apa pun", perbaiki data yang disebutkan (mis. lengkapi NIK pasien) lalu ulangi.
+Untuk kembali ke versi lama: **Import** berkas cadangan ke database yang sama (hapus dulu semua tabelnya) dan pasang kembali kode versi lama.
+
+## Setelah migrasi: isi NIP akun
+Setelah `php artisan migrate`, akun yang sudah ada mendapat NIP sementara (TEMP-0001, TEMP-0002, dan seterusnya).
+Login seperti biasa dengan email dan password, buka **Manajemen User**, klik **Ubah** pada setiap akun, lalu isi **NIP asli (18 digit)**.
+Riwayat konsultasi akun itu ikut berpindah otomatis. Jika yang diubah adalah akun yang sedang dipakai login, sistem akan meminta login ulang.
+
+## Setelah migrasi: isi No. RME pasien
+Pasien yang sudah ada mendapat No. RME sementara (TEMP-RME-0001, TEMP-RME-0002, dan seterusnya) dan ditandai "belum diisi" di daftar pasien.
+Buka **Data Pasien**, klik **Ubah** pada setiap pasien, lalu isi **No. RME asli** (huruf, angka, titik, atau tanda hubung; maksimal 20 karakter).
+Riwayat konsultasi pasien itu ikut berpindah otomatis. Untuk import Excel, tambahkan kolom **no rme** pada file (lihat contoh di `Uji-Import-Excel.zip`).

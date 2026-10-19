@@ -1,7 +1,6 @@
 <?php
 namespace App\Http\Controllers;
 
-use App\Models\LogAktivitas;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -15,7 +14,7 @@ class AuthController extends Controller
     /** Tujuan setelah login, ditentukan oleh peran akun. */
     public static function beranda(User $user): string
     {
-        return $user->isOperator() ? '/operator/dashboard' : '/ahli-gizi/dashboard';
+        return $user->isKepalaGizi() ? '/kepala-gizi/dashboard' : '/petugas-gizi/dashboard';
     }
 
     public function showLogin()
@@ -23,16 +22,16 @@ class AuthController extends Controller
         if (Auth::check()) {
             return redirect(self::beranda(Auth::user()));
         }
-        return view('auth.login', ['operatorLogin' => false]);
+        return view('auth.login', ['kepalaGiziLogin' => false]);
     }
 
-    /** Halaman login khusus Operator (menampilkan tautan lupa kata sandi). */
-    public function showOperatorLogin()
+    /** Halaman login khusus Kepala Gizi (menampilkan tautan lupa kata sandi). */
+    public function showKepalaGiziLogin()
     {
         if (Auth::check()) {
             return redirect(self::beranda(Auth::user()));
         }
-        return view('auth.login', ['operatorLogin' => true]);
+        return view('auth.login', ['kepalaGiziLogin' => true]);
     }
 
     public function login(Request $request)
@@ -71,11 +70,11 @@ class AuthController extends Controller
                 ->onlyInput('email');
         }
 
-        // Kredensial benar, tetapi akun dinonaktifkan Operator
+        // Kredensial benar, tetapi akun dinonaktifkan Kepala Gizi
         if (! $user->is_active) {
             RateLimiter::hit($kunci, 60);
             return back()
-                ->withErrors(['email' => 'Akun Anda dinonaktifkan. Hubungi Operator.'])
+                ->withErrors(['email' => 'Akun Anda dinonaktifkan. Hubungi Kepala Gizi.'])
                 ->onlyInput('email');
         }
 
@@ -83,7 +82,6 @@ class AuthController extends Controller
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
 
-        LogAktivitas::catat('Login ke sistem');
 
         // Sistem menentukan tujuan berdasarkan peran akun
         return redirect(self::beranda($user));
@@ -91,7 +89,6 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
-        LogAktivitas::catat('Logout dari sistem');
 
         Auth::logout();
         $request->session()->invalidate();

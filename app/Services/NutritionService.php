@@ -39,8 +39,8 @@ class NutritionService
             'lemak'       => round(($kalori * 0.25) / 9, 1),   // 25% : 9 kkal/g
             'natrium'     => 1500,                              // mg (batas diet DM+HT)
             'serat'       => 30,                                // g
-            // Pembagian kalori per waktu makan (PERKENI 2024):
-            // pagi 20%, selingan 10%, siang 30%, selingan 15%, malam 25%
+            // Pembagian kalori per waktu makan (Tabel 4.5 naskah skripsi):
+            // pagi 20%, selingan pagi 12,5%, siang 30%, selingan sore 12,5%, malam 25%
             'per_waktu'   => $this->pembagianWaktuMakan($kalori),
         ];
     }
@@ -51,13 +51,13 @@ class NutritionService
         // Nilai default bila tabel belum ada / kosong (fallback aman)
         $porsi = [
             ['key' => 'pagi',           'label' => 'Makan Pagi',     'persen' => 20],
-            ['key' => 'selingan-siang', 'label' => 'Selingan Siang', 'persen' => 10],
+            ['key' => 'selingan-siang', 'label' => 'Selingan Pagi',  'persen' => 12.5],
             ['key' => 'siang',          'label' => 'Makan Siang',    'persen' => 30],
-            ['key' => 'selingan-sore',  'label' => 'Selingan Sore',  'persen' => 15],
+            ['key' => 'selingan-sore',  'label' => 'Selingan Sore',  'persen' => 12.5],
             ['key' => 'malam',          'label' => 'Makan Malam',    'persen' => 25],
         ];
 
-        // Ambil persentase yang dapat diatur Operator dari basis data (jika tersedia)
+        // Ambil persentase yang dapat diatur Kepala Gizi dari basis data (jika tersedia)
         try {
             $rows = \App\Models\PembagianMakan::aktif()->urut()->get();
             if ($rows->isNotEmpty()) {
@@ -80,14 +80,27 @@ class NutritionService
         }, $porsi);
     }
 
-    /** Klasifikasi BMI Asia-Pasifik */
+    /**
+     * Klasifikasi IMT sesuai kategori WHO untuk Asia-Pasifik:
+     *   BB Kurang   < 18.5
+     *   BB Normal   18.5 - 22.9
+     *   Dengan Risiko 23.0 - 24.9
+     *   Obesitas I  25.0 - 29.9
+     *   Obesitas II >= 30.0
+     *
+     * CATATAN: nilai koreksi Obesitas I (-20%) & Obesitas II (-30%) memperluas
+     * pola koreksi bertingkat -10% per kelas di atas (Risiko -10%, Obesitas I
+     * -20%, Obesitas II -30%). Sesuaikan bila rujukan skripsi menetapkan nilai
+     * yang berbeda.
+     */
     private function statusGizi(float $bmi): array
     {
         return match (true) {
             $bmi < 18.5 => ['label' => 'Kurang (Underweight)', 'koreksi' => 0.20],
             $bmi < 23.0 => ['label' => 'Normal',               'koreksi' => 0.00],
-            $bmi < 25.0 => ['label' => 'Berlebih (Risiko)',    'koreksi' => -0.10],
-            default     => ['label' => 'Obesitas',             'koreksi' => -0.20],
+            $bmi < 25.0 => ['label' => 'Dengan Risiko',        'koreksi' => -0.10],
+            $bmi < 30.0 => ['label' => 'Obesitas I',           'koreksi' => -0.20],
+            default     => ['label' => 'Obesitas II',          'koreksi' => -0.30],
         };
     }
 
@@ -122,8 +135,9 @@ class NutritionService
                + ($basal * $aktivitas)
                + ($basal * $status['koreksi']);
 
-        // Batasi ke rentang kebutuhan kalori diet DM sesuai pedoman: 1.300–2.500 kkal/hari
-        // (mencegah hasil tidak wajar akibat penumpukan koreksi umur/status gizi/aktivitas).
+        // Diklem ke rentang aman 1.300–2.500 kkal/hari. Nilai ini jadi batas keras
+        // yang dipakai untuk semua perhitungan turunan (distribusi zat gizi,
+        // pembagian per waktu makan, filter menu MOORA).
         return max(1300, min($total, 2500));
     }
 }
