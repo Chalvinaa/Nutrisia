@@ -9,7 +9,7 @@ $kriteria = $kriteriaDb->map(fn($k)=>[
     'jenis'=>$tipeNow[$k->getKey()] ?? $k->tipe,
     'kep'=>(int) ($kepNow[$k->getKey()] ?? 5),
 ])->all();
-$penyakitOptions = $penyakitOpsi->pluck('nama','id')->all();
+$penyakitOptions = $penyakitOpsi->pluck('nama','id_penyakit')->all();
 $lbl = 'block text-[11.5px] uppercase tracking-wide text-[#64748b] mb-1.5';
 $inp = 'w-full rounded-[5px] border border-[#e2e8f0] bg-[#f8fafc] px-3.5 py-2.5 text-sm text-ink focus:outline-none focus:border-accent-500';
 @endphp

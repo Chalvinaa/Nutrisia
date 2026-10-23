@@ -5,7 +5,7 @@
 $kriteria = $kriteriaDb->pluck('nama')->all();
 $kriteriaObj = $kriteriaDb;
 $sets = $setsDb->map(function($p) use ($kriteriaDb){
-    $peta = $p->kriteria->keyBy('id');
+    $peta = $p->kriteria->keyBy(fn ($k) => $k->getKey());   // kunci kriteria = id_kriteria
     return [
         'id'=>$p->getKey(),'penyakit'=>$p->nama,
         'bobot'=>$kriteriaDb->map(fn($k)=> (float) (optional($peta->get($k->getKey()))->pivot->bobot ?? 0))->all(),

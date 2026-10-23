@@ -143,6 +143,10 @@
     Tulisan "OPERATOR" dan "AHLI GIZI" pada kepala sidebar (yang sebelumnya terlewat) juga menjadi "KEPALA GIZI" dan "PETUGAS GIZI".
     Migrasi `2026_10_12_200000_samakan_nama_peran` mengubah kolom `user.role` (ENUM) dan menyalin nilainya (operator -> kepala_gizi, ahli_gizi -> petugas_gizi) tanpa kehilangan akun; aman diulang.
     Akibat: alamat bookmark lama (`/operator/...`, `/ahli-gizi/...`) tidak berlaku lagi. Perhitungan tidak berubah. Hasil uji: seluruh tes lulus.
+32. **Perbaikan: daftar Bobot Kriteria menampilkan 0,00 untuk semua penyakit.** Penyebabnya sisa kode lama setelah kunci utama diganti `id` -> `id_kriteria`/`id_penyakit` (revisi 1): halaman daftar mencocokkan
+    kriteria dengan kunci `id` yang sudah tidak ada, sehingga bobot selalu terbaca 0,00 dan jenis memakai bawaan; halaman Edit juga membuat pilihan penyakit dengan kunci `id` sehingga nama penyakit yang tampil
+    pada pilihan bisa keliru. Data bobot di database tidak pernah rusak (bobot tersimpan benar). Perbaikan: `resources/views/kepalagizi/bobot/index.blade.php` (`keyBy` memakai kunci model) dan
+    `resources/views/kepalagizi/bobot/edit.blade.php` (`pluck('nama', 'id_penyakit')`). Tes baru `tests/Feature/KepalaGizi/DaftarBobotTampilTest` (3 kasus; terbukti gagal tanpa perbaikan). Tanpa migrasi.
 
 ## Sudah sesuai naskah (tidak diubah)
 - Klasifikasi IMT dan faktor koreksi (Tabel 4.1): <18,5 +20%, 18,5-22,9 0%, 23,0-24,9 -10%, 25,0-29,9 -20%, >=30 -30%.
